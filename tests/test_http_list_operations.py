@@ -5,6 +5,8 @@ These tests exercise the iterator + model-parsing code end-to-end without
 any real network traffic.
 """
 
+import datetime
+
 import httpx
 import pytest
 
@@ -170,6 +172,36 @@ def test_list_aspects_401_raises_not_authorized():
     iv = _make_iv(handler)
     with pytest.raises(NotAuthorizedException):
         list(iv.list_aspects(limit=1))
+
+def test_list_aspects_parses_string_timestamps_to_datetime():
+    """Regression: string 'valid-from'/'valid-to' must become datetimes, not str."""
+    payload = {
+        "at-time": "2020-01-01T00:00:00Z",
+        "items": [
+            {
+                "id": "urn:ivcap:aspect:456",
+                "entity": "urn:ivcap:artifact:abc",
+                "schema": "urn:test:schema:1",
+                "content-type": "application/json",
+                "valid-from": "2020-01-01T00:00:00+00:00",
+                "valid-to": "2020-06-01T00:00:00+00:00",
+            }
+        ],
+        "links": _links("/1/aspects"),
+    }
+
+    def handler(_: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json=payload)
+
+    iv = _make_iv(handler)
+    aspects = list(iv.list_aspects(limit=1))
+    assert len(aspects) == 1
+    assert isinstance(aspects[0].valid_from, datetime.datetime)
+    assert isinstance(aspects[0].valid_to, datetime.datetime)
+    assert aspects[0].valid_from.isoformat() == "2020-01-01T00:00:00+00:00"
+    assert aspects[0].valid_to.isoformat() == "2020-06-01T00:00:00+00:00"
+
+
 
 
 # ---------------------------------------------------------------------------

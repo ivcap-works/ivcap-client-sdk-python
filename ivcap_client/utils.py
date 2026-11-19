@@ -99,7 +99,7 @@ def _set_fields(self, attr, hidden_attr, kwargs):
     for k in attr:
         n = k.replace("-", "_")
         v = kwargs.get(k)
-        if v is not None and anno[n] == "Optional[datetime.datetime]":
+        if isinstance(v, str) and "datetime" in str(anno[n]):
             v = datetime.fromisoformat(v)
         object.__setattr__(self, n, v)
 

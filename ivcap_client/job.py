@@ -115,6 +115,16 @@ def _parse_sse(lines: Iterable[str]) -> Iterator[JobEvent]:
                 data_lines.append(value)
 
 
+def _lines_until(lines: Iterable[str], deadline: float | None) -> Iterator[str]:
+    """Yield lines until ``deadline`` (a ``time.monotonic`` value) has passed.
+
+    Checked per line, so keep-alive comments cannot extend the wait."""
+    for line in lines:
+        if deadline is not None and time.monotonic() >= deadline:
+            return
+        yield line
+
+
 def _is_terminal_job_event(ev: JobEvent) -> bool:
     if not isinstance(ev.data, dict):
         return False
@@ -310,6 +320,7 @@ class Job:
         callback: Callable[[JobEvent], bool | None],
         reconnect_delay: float = 3.0,
         background: bool = False,
+        last_event_id: str | None = None,
     ) -> Job | threading.Thread:
         """Stream this job's events and call ``callback`` for each one.
 
@@ -321,6 +332,9 @@ class Job:
         events, or the connection drops, it is re-opened after ``reconnect_delay``
         seconds and resumes after the last received event.
 
+        ``last_event_id`` sets the cursor sent as the ``Last-Event-ID`` header,
+        e.g. the ``id`` of the last event processed before a restart.
+
         With ``background=True`` the watch runs in a daemon thread, the callback
         is called from that thread, and the ``threading.Thread`` is returned
         immediately.
@@ -328,19 +342,47 @@ class Job:
         if background:
             thread = threading.Thread(
                 target=self._watch_events_loop,
-                args=(callback, reconnect_delay),
+                args=(callback, reconnect_delay, last_event_id),
                 name=f"ivcap-job-events-{self.id}",
                 daemon=True,
             )
             thread.start()
             return thread
-        self._watch_events_loop(callback, reconnect_delay)
+        self._watch_events_loop(callback, reconnect_delay, last_event_id)
         return self
 
+    def events(
+        self, last_event_id: str | None = None, max_wait: float = 5.0
+    ) -> list[JobEvent]:
+        """Read the events available now and return them without blocking for long.
+
+        Collects events for up to ``max_wait`` seconds and returns early if a
+        terminal event arrives or the server closes the stream. A quiet stream
+        returns an empty list. Pass the ``id`` of the last processed event as
+        ``last_event_id`` to resume from a stored cursor.
+        """
+        received: list[JobEvent] = []
+        deadline = time.monotonic() + max_wait
+
+        def on_event(ev: JobEvent) -> bool:
+            received.append(ev)
+            return not _is_terminal_job_event(ev)
+
+        try:
+            self._stream_events(
+                last_event_id, on_event, timeout=max_wait, deadline=deadline
+            )
+        except httpx.TransportError:
+            pass  # no event within max_wait (read timeout) or connection dropped
+        return received
+
     def _watch_events_loop(
-        self, callback: Callable[[JobEvent], bool | None], reconnect_delay: float
+        self,
+        callback: Callable[[JobEvent], bool | None],
+        reconnect_delay: float,
+        last_event_id: str | None = None,
     ) -> None:
-        last_id: str | None = None
+        last_id: str | None = last_event_id
 
         def on_event(ev: JobEvent) -> bool:
             nonlocal last_id
@@ -358,16 +400,22 @@ class Job:
             time.sleep(reconnect_delay)
 
     def _stream_events(
-        self, last_event_id: str | None, on_event: Callable[[JobEvent], bool]
+        self,
+        last_event_id: str | None,
+        on_event: Callable[[JobEvent], bool],
+        timeout: float | None = None,
+        deadline: float | None = None,
     ) -> bool:
         """Read one SSE connection. Returns False if ``on_event`` asked to stop,
-        True if the server closed the stream."""
+        True if the server closed the stream or ``deadline`` (a ``time.monotonic``
+        value) passed. ``timeout`` is the maximum silence between reads (None
+        waits indefinitely)."""
         headers = {"Accept": "text/event-stream"}
         if last_event_id:
             headers["Last-Event-ID"] = last_event_id
         url = f"/1/services2/{self._service}/jobs/{self.id}/events"
         with self._ivcap._client.get_httpx_client().stream(
-            "GET", url, headers=headers, timeout=None
+            "GET", url, headers=headers, timeout=timeout
         ) as r:
             if r.status_code in _RECONNECTABLE_STATUS_CODES:
                 # 504 event-timeout is the ingress closing an idle stream; 502/503/408
@@ -377,7 +425,7 @@ class Job:
             if r.status_code >= 300:
                 r.read()
                 return process_error("job_events", r)
-            for ev in _parse_sse(r.iter_lines()):
+            for ev in _parse_sse(_lines_until(r.iter_lines(), deadline)):
                 if not on_event(ev):
                     return False
         return True

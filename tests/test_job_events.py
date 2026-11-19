@@ -298,3 +298,73 @@ def test_request_job_with_on_event_watches_until_done():
         ("GET", EVENTS_PATH),
     ]
     assert [e.id for e in received] == ["1"]
+
+
+def test_events_returns_events_then_stops_at_terminal_event():
+    body = _sse_body(
+        ("1", {"type": "ivcap.job.executing"}),
+        ("2", {"type": "ivcap.job.succeeded"}),
+        ("3", {"type": "ivcap.job.executing"}),
+    )
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, content=body.encode())
+
+    job = Job(_ivcap_with(handler), id=JOB_ID, service=SERVICE_ID)
+
+    assert [e.id for e in job.events(max_wait=5)] == ["1", "2"]
+
+
+def test_events_sends_last_event_id_to_resume_from_cursor():
+    seen: list[str | None] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request.headers.get("Last-Event-ID"))
+        return httpx.Response(
+            200, content=_sse_body(("8", {"type": "ivcap.job.executing"})).encode()
+        )
+
+    job = Job(_ivcap_with(handler), id=JOB_ID, service=SERVICE_ID)
+
+    events = job.events(last_event_id="7", max_wait=5)
+
+    assert seen == ["7"]
+    assert [e.id for e in events] == ["8"]
+
+
+def test_events_quiet_stream_returns_empty_list():
+    def handler(request: httpx.Request) -> httpx.Response:
+        raise httpx.ReadTimeout("no events within max_wait")
+
+    job = Job(_ivcap_with(handler), id=JOB_ID, service=SERVICE_ID)
+
+    assert job.events(max_wait=0.1) == []
+
+
+def test_events_zero_max_wait_returns_empty_without_waiting():
+    body = _sse_body(("1", {"type": "ivcap.job.executing"}))
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, content=body.encode())
+
+    job = Job(_ivcap_with(handler), id=JOB_ID, service=SERVICE_ID)
+
+    assert job.events(max_wait=0) == []
+
+
+def test_watch_events_passes_last_event_id_as_starting_cursor():
+    calls: list[str | None] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(request.headers.get("Last-Event-ID"))
+        return httpx.Response(
+            200, content=_sse_body(("9", {"type": "ivcap.job.succeeded"})).encode()
+        )
+
+    job = Job(_ivcap_with(handler), id=JOB_ID, service=SERVICE_ID)
+    received: list[JobEvent] = []
+
+    job.watch_events(received.append, last_event_id="5")
+
+    assert calls == ["5"]
+    assert [e.id for e in received] == ["9"]

@@ -111,6 +111,11 @@ class IVCAP:
         if token is not None:
             return super().__new__(cls)
 
+        # A local services file selects local mode, even if a platform URL is set,
+        # so that the run does not contact the platform.
+        if os.environ.get("IVCAP_LOCAL_SERVICES"):
+            return LocalIVCAP(base_dir=os.environ.get("IVCAP_LOCAL_DIR"))
+
         effective_url = (
             url or os.environ.get("IVCAP_URL") or os.environ.get("IVCAP_BASE_URL")
         )
@@ -1027,6 +1032,10 @@ class LocalIVCAP(IVCAP):
         if base_dir is None:
             base_dir = os.environ.get("IVCAP_LOCAL_DIR", self._DEFAULT_BASE_DIR)
         self._base_dir = Path(base_dir)
+        # Services run as local containers when IVCAP_LOCAL_SERVICES is set.
+        # The file is read lazily by get_service, so PyYAML is only needed then.
+        self._local_services_file = os.environ.get("IVCAP_LOCAL_SERVICES")
+        self._local_service_specs: dict | None = None
         # In-memory cache mapping a platform artifact URN
         # (``urn:ivcap:artifact:<uuid>``) to a ``(local_path, mime_type)``
         # pair. Populated via ``register_artifact()`` and consulted by
@@ -1052,6 +1061,28 @@ class LocalIVCAP(IVCAP):
     def url(self) -> str:
         """Return a ``file://`` URL pointing at the local base directory."""
         return f"file://{self._base_dir.resolve()}"
+
+    # ---- Services ----------------------------------------------------------
+
+    def get_service(self, service_id: URN):
+        """Return a local container-backed service for ``service_id``.
+
+        Requires ``IVCAP_LOCAL_SERVICES`` to name a YAML file that maps the
+        service URN to a Docker image. Raises ``ResourceNotFound`` if the
+        service is not listed, and ``ValueError`` if the variable is unset.
+        """
+        from ivcap_client.local_services import (  # noqa: PLC0415
+            get_local_service,
+            load_local_services,
+        )
+
+        if not self._local_services_file:
+            raise ValueError(
+                "no local services configured - set IVCAP_LOCAL_SERVICES to a YAML file"
+            )
+        if self._local_service_specs is None:
+            self._local_service_specs = load_local_services(self._local_services_file)
+        return get_local_service(self._local_service_specs, service_id)
 
     # ---- Artifacts ---------------------------------------------------------
 

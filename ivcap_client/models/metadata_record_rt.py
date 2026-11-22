@@ -127,7 +127,7 @@ class MetadataRecordRT:
 
         _valid_to = d.pop("valid-to", UNSET)
         valid_to: datetime.datetime | Unset
-        if isinstance(_valid_to, Unset):
+        if _valid_to is None or isinstance(_valid_to, Unset):
             valid_to = UNSET
         else:
             valid_to = isoparse(_valid_to)

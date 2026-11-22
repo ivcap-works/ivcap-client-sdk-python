@@ -168,7 +168,7 @@ class OrderStatusRT:
 
         _finished_at = d.pop("finished-at", UNSET)
         finished_at: datetime.datetime | Unset
-        if isinstance(_finished_at, Unset):
+        if _finished_at is None or isinstance(_finished_at, Unset):
             finished_at = UNSET
         else:
             finished_at = isoparse(_finished_at)
@@ -177,14 +177,14 @@ class OrderStatusRT:
 
         _ordered_at = d.pop("ordered-at", UNSET)
         ordered_at: datetime.datetime | Unset
-        if isinstance(_ordered_at, Unset):
+        if _ordered_at is None or isinstance(_ordered_at, Unset):
             ordered_at = UNSET
         else:
             ordered_at = isoparse(_ordered_at)
 
         _started_at = d.pop("started-at", UNSET)
         started_at: datetime.datetime | Unset
-        if isinstance(_started_at, Unset):
+        if _started_at is None or isinstance(_started_at, Unset):
             started_at = UNSET
         else:
             started_at = isoparse(_started_at)

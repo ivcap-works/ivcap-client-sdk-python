@@ -208,7 +208,7 @@ class JobStatusRT:
 
         _finished_at = d.pop("finished-at", UNSET)
         finished_at: datetime.datetime | Unset
-        if isinstance(_finished_at, Unset):
+        if _finished_at is None or isinstance(_finished_at, Unset):
             finished_at = UNSET
         else:
             finished_at = isoparse(_finished_at)
@@ -232,7 +232,7 @@ class JobStatusRT:
 
         _started_at = d.pop("started-at", UNSET)
         started_at: datetime.datetime | Unset
-        if isinstance(_started_at, Unset):
+        if _started_at is None or isinstance(_started_at, Unset):
             started_at = UNSET
         else:
             started_at = isoparse(_started_at)

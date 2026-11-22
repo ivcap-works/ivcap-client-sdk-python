@@ -111,14 +111,14 @@ class Readqueueresponse:
 
         _first_time = d.pop("first-time", UNSET)
         first_time: datetime.datetime | Unset
-        if isinstance(_first_time, Unset):
+        if _first_time is None or isinstance(_first_time, Unset):
             first_time = UNSET
         else:
             first_time = isoparse(_first_time)
 
         _last_time = d.pop("last-time", UNSET)
         last_time: datetime.datetime | Unset
-        if isinstance(_last_time, Unset):
+        if _last_time is None or isinstance(_last_time, Unset):
             last_time = UNSET
         else:
             last_time = isoparse(_last_time)

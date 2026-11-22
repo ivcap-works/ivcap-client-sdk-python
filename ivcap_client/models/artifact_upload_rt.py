@@ -174,7 +174,7 @@ class ArtifactUploadRT:
 
         _created_at = d.pop("created-at", UNSET)
         created_at: datetime.datetime | Unset
-        if isinstance(_created_at, Unset):
+        if _created_at is None or isinstance(_created_at, Unset):
             created_at = UNSET
         else:
             created_at = isoparse(_created_at)
@@ -185,7 +185,7 @@ class ArtifactUploadRT:
 
         _last_modified_at = d.pop("last-modified-at", UNSET)
         last_modified_at: datetime.datetime | Unset
-        if isinstance(_last_modified_at, Unset):
+        if _last_modified_at is None or isinstance(_last_modified_at, Unset):
             last_modified_at = UNSET
         else:
             last_modified_at = isoparse(_last_modified_at)

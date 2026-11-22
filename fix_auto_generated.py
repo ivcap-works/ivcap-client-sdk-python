@@ -1,5 +1,7 @@
 import fnmatch
+import glob
 import os
+import re
 
 api_dir = os.path.join(
     os.path.dirname(os.path.realpath(__file__)), "build/sdk_client/ivcap_client/api"
@@ -116,3 +118,25 @@ def fix_job_status(line):
 
 
 fix_model("job_status_rt", fix_job_status)
+
+
+# Optional datetime fields: an explicit JSON null must be treated like an absent key (UNSET)
+# instead of being passed to isoparse.
+NULLABLE_DATETIME = re.compile(
+    r"if isinstance\((_\w+), Unset\):\n"
+    r"(\s+\w+ = UNSET\n\s+else:\n\s+\w+ = isoparse\(\1\))"
+)
+
+
+for model_file in glob.glob(f"{model_dir}/*.py"):
+    with open(model_file) as f:
+        src = f.read()
+    fixed = NULLABLE_DATETIME.sub(
+        lambda m: (
+            f"if {m.group(1)} is None or isinstance({m.group(1)}, Unset):\n{m.group(2)}"
+        ),
+        src,
+    )
+    if fixed != src:
+        with open(model_file, "w") as f:
+            f.write(fixed)

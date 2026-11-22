@@ -123,21 +123,21 @@ class ProjectStatusRT:
 
         _at_time = d.pop("at-time", UNSET)
         at_time: datetime.datetime | Unset
-        if isinstance(_at_time, Unset):
+        if _at_time is None or isinstance(_at_time, Unset):
             at_time = UNSET
         else:
             at_time = isoparse(_at_time)
 
         _created_at = d.pop("created_at", UNSET)
         created_at: datetime.datetime | Unset
-        if isinstance(_created_at, Unset):
+        if _created_at is None or isinstance(_created_at, Unset):
             created_at = UNSET
         else:
             created_at = isoparse(_created_at)
 
         _modified_at = d.pop("modified_at", UNSET)
         modified_at: datetime.datetime | Unset
-        if isinstance(_modified_at, Unset):
+        if _modified_at is None or isinstance(_modified_at, Unset):
             modified_at = UNSET
         else:
             modified_at = isoparse(_modified_at)

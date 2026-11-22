@@ -82,7 +82,7 @@ class MembersList:
 
         _at_time = d.pop("at-time", UNSET)
         at_time: datetime.datetime | Unset
-        if isinstance(_at_time, Unset):
+        if _at_time is None or isinstance(_at_time, Unset):
             at_time = UNSET
         else:
             at_time = isoparse(_at_time)

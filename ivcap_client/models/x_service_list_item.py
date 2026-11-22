@@ -103,7 +103,7 @@ class XServiceListItem:
 
         _published_at = d.pop("published-at", UNSET)
         published_at: datetime.datetime | Unset
-        if isinstance(_published_at, Unset):
+        if _published_at is None or isinstance(_published_at, Unset):
             published_at = UNSET
         else:
             published_at = isoparse(_published_at)

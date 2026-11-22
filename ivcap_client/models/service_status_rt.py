@@ -183,14 +183,14 @@ class ServiceStatusRT:
 
         _valid_from = d.pop("valid-from", UNSET)
         valid_from: datetime.datetime | Unset
-        if isinstance(_valid_from, Unset):
+        if _valid_from is None or isinstance(_valid_from, Unset):
             valid_from = UNSET
         else:
             valid_from = isoparse(_valid_from)
 
         _valid_to = d.pop("valid-to", UNSET)
         valid_to: datetime.datetime | Unset
-        if isinstance(_valid_to, Unset):
+        if _valid_to is None or isinstance(_valid_to, Unset):
             valid_to = UNSET
         else:
             valid_to = isoparse(_valid_to)

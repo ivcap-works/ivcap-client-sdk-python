@@ -32,6 +32,45 @@ def test_model_from_json_schema_accepts_null():
     assert m.call is None
 
 
+def test_model_from_json_schema_builds_enum_property():
+    schema = {
+        "type": "object",
+        "properties": {"mode": {"enum": ["fast", "slow"]}},
+        "required": ["mode"],
+    }
+    Model = model_from_json_schema(schema, "EnumModel")
+    assert Model(mode="fast").mode.value == "fast"
+    with pytest.raises(ValidationError):
+        Model(mode="medium")
+
+
+def test_model_from_json_schema_one_of_requires_exactly_one_branch():
+    schema = {
+        "type": "object",
+        "properties": {
+            "accession_urn": {
+                "anyOf": [{"type": "string"}, {"type": "null"}],
+                "default": None,
+            },
+            "fasta_urn": {
+                "anyOf": [{"type": "string"}, {"type": "null"}],
+                "default": None,
+            },
+        },
+        "oneOf": [
+            {"required": ["accession_urn"]},
+            {"required": ["fasta_urn"]},
+        ],
+    }
+    Model = model_from_json_schema(schema, "OneOfModel")
+    assert Model(accession_urn="a").accession_urn == "a"
+    assert Model(fasta_urn="f").fasta_urn == "f"
+    with pytest.raises(ValidationError):
+        Model(accession_urn="a", fasta_urn="f")
+    with pytest.raises(ValidationError):
+        Model()
+
+
 def test_model_from_json_schema_rejects_string_for_object():
     schema = load_schema()
     Model = model_from_json_schema(schema, "RequestModel")

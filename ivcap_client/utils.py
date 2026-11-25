@@ -174,7 +174,7 @@ def model_from_json_schema(
 
     from enum import Enum
 
-    from pydantic import create_model
+    from pydantic import create_model, model_validator
 
     if root_schema is None:
         root_schema = schema
@@ -199,7 +199,7 @@ def model_from_json_schema(
         if "enum" in details:
             enum_name = f"{parent_name}_{prop_name}_Enum" if prop_name else "Enum"
             enum_values = details["enum"]
-            enum_type = type(enum_name, (Enum,), {str(v): v for v in enum_values})
+            enum_type = Enum(enum_name, {str(v): v for v in enum_values})
             return enum_type
 
         # Handle anyOf/oneOf for unions and optionals
@@ -271,4 +271,27 @@ def model_from_json_schema(
                 default = None
             typ = Optional[typ]
         fields[prop] = (typ, default)
-    return create_model(model_name, **fields)
+
+    # Top-level "oneOf": each branch lists the fields it requires; exactly one
+    # branch must have all of its required fields present in the payload.
+    one_of = schema.get("oneOf")
+    if not one_of:
+        return create_model(model_name, **fields)
+
+    branches = [tuple(b.get("required", [])) for b in one_of]
+
+    def _check_one_of(cls, data):
+        if isinstance(data, dict):
+            matches = [b for b in branches if all(k in data for k in b)]
+            if len(matches) != 1:
+                raise ValueError(
+                    f"exactly one of the following must be provided: "
+                    f"{[list(b) for b in branches]}"
+                )
+        return data
+
+    return create_model(
+        model_name,
+        __validators__={"_one_of": model_validator(mode="before")(_check_one_of)},
+        **fields,
+    )

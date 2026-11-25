@@ -388,6 +388,24 @@ class IVCAP:
             self, True, entity, aspect, schema=schema, policy=policy
         )
 
+    def get_aspect(self, aspect_id: URN) -> Aspect:
+        """Returns the Aspect record for ``aspect_id``.
+
+        Args:
+            aspect_id (URN): URN of the aspect, ``urn:ivcap:aspect:<uuid>``,
+                or a bare UUID which is prefixed with ``urn:ivcap:aspect:``.
+
+        Returns:
+            Aspect: The aspect record, including its content.
+
+        Raises:
+            ResourceNotFound: If no aspect with this ID exists.
+        """
+        prefix = "urn:ivcap:aspect:"
+        if not aspect_id.startswith(prefix):
+            aspect_id = prefix + aspect_id
+        return Aspect(self, id=aspect_id).refresh()
+
     def list_aspects(
         self,
         *,

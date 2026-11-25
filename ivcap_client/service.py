@@ -115,18 +115,36 @@ class Service:
 
     def _fetch_request_model(self) -> type[BaseModel]:
         if not self._request_model:
-            schema = "urn:sd-core:schema.ai-tool.1"
-            l = self._ivcap.list_aspects(
-                schema=schema, entity=self.id, include_content=False, limit=2
-            )
-            if not l.has_next():
-                raise ValueError("cannot find request (tool) model for this service")
-            m = next(l)
-            if l.has_next():
-                raise OverflowError("Found more then one model definition")
-            js = m.aspect["fn_schema"]
+            js = self._fetch_request_schema()
             self._request_model = model_from_json_schema(js, f"Service{id(self)}")
         return self._request_model
+
+    def _fetch_request_schema(self) -> dict:
+        # The service description holds the input schema under 'request-schema'.
+        # Older services only carry it in the 'ai-tool' aspect as 'fn_schema'.
+        service = self._ivcap.list_aspects(
+            schema="urn:ivcap:schema.service.2",
+            entity=self.id,
+            include_content=True,
+            limit=1,
+        )
+        if service.has_next():
+            content = next(service).aspect or {}
+            if content.get("request-schema"):
+                return content["request-schema"]
+
+        tool = self._ivcap.list_aspects(
+            schema="urn:sd-core:schema.ai-tool.1",
+            entity=self.id,
+            include_content=True,
+            limit=2,
+        )
+        if not tool.has_next():
+            raise ValueError("cannot find request schema for this service")
+        m = next(tool)
+        if tool.has_next():
+            raise OverflowError("Found more then one model definition")
+        return m.aspect["fn_schema"]
 
     async def request_model_async(self) -> Awaitable[type[BaseModel]]:
         if self._request_model:

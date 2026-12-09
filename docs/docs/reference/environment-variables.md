@@ -51,6 +51,36 @@ ivcap = IVCAP.local("./other") # base_dir → ./other  (explicit arg wins)
 
 See the [Local Mode guide](../guides/local-mode.md) for full usage details.
 
+## Dataset Helpers
+
+These settings apply to the [dataset helpers](../guides/datasets.md), not to
+all SDK operations. Explicit arguments take precedence over environment values.
+
+### CACHE_DIR
+- **Type**: String (filesystem path)
+- **Required**: No
+- **Description**: Directory for `DefaultDatasetEntryDownloader`'s downloaded
+  source files and processed-entry manifests. An explicit `cache_dir` on the
+  downloader wins. Without either, downloads use a temporary workspace and
+  are not retained by this cache.
+
+### DATASET_DIR
+- **Type**: String (filesystem path)
+- **Required**: No
+- **Description**: Existing mounted dataset directory. When a `DatasetEntry`
+  has a `dataset_path`, `DatasetCollection.materialize()` tries the file under
+  this directory before retrieving its artifact. Paths outside the mount are
+  ignored. If the directory is missing, the mount is not used.
+
+### SCRATCH_DIR
+- **Type**: String (filesystem path)
+- **Required**: No
+- **Description**: Root for `DatasetCollection`'s `ScratchCache` when no
+  `scratch_dir` is supplied. If unset and `/scratch` exists, `/scratch` is used;
+  otherwise the collection has no scratch cache. This is separate from
+  `CACHE_DIR` and is needed to extract tar members unless the artifact is a
+  local directory.
+
 ## Usage
 
 ### In a `.env` / `.dbg-env` file (recommended for development)

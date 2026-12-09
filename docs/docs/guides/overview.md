@@ -55,6 +55,22 @@ Read and write typed metadata on any platform entity:
 
 **Read this if:** You need to attach, query, or update metadata on jobs, artifacts, or custom entities.
 
+### [Dataset Aspects & Loaders](datasets.md)
+
+Describe related data files and resolve drafts with source-only entries:
+- Validate `DatasetAspect` and `DatasetEntry` models
+- Use `resolve_dataset()` with source-specific `DatasetLoader` plugins
+- List and materialize entries with `DatasetCollection` and scratch caching
+
+**Read this if:** You work with multi-file datasets or import data from external sources.
+
+### [Schema-Tagged Models](schema-models.md)
+
+Tag Pydantic models with `$schema` and optionally resolve aspect references
+using the client SDK alone (without `ivcap-service`).
+
+**Read this if:** You build typed request/response models or refer to values in stored aspects.
+
 ## Advanced Topics
 
 ### [Async Usage](async-usage.md)
@@ -109,22 +125,20 @@ Query the IVCAP knowledge graph with Datalog/Mangle:
 
 ## Learning Path
 
-```
-Installation
-    ↓
-Quick Start
-    ↓
-Discovering Services
-    ↓
-Running Jobs
-    ├→ Working with Artifacts (if your workflow uses data files)
-    ├→ The Datafabric & Aspects (if you need metadata)
-    ├→ Local Mode & Mode Selection (if you are building/testing a service)
-    └→ Async Usage (if you need parallel execution)
-    ↓
-Error Handling
-    ↓
-Agent Integration (optional, for AI agents)
+```mermaid
+flowchart TD
+    A[Installation] --> B[Quick Start] --> C[Discovering Services] --> D[Running Jobs]
+    D --> E[Working with Artifacts]
+    D --> F[The Datafabric & Aspects]
+    E --> G[Dataset Aspects & Loaders]
+    F --> H[Schema-Tagged Models]
+    D --> I[Local Mode & Mode Selection]
+    D --> J[Async Usage]
+    G --> K[Error Handling]
+    H --> K
+    I --> K
+    J --> K
+    K --> L[Agent Integration]
 ```
 
 ## See Also

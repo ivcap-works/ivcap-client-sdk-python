@@ -1,0 +1,14 @@
+{
+  "label": "urn:testing:photo-1",
+  "title": "Collection with single random image for testing",
+  "entries": [
+    {
+      "label": "image-1",
+      "title": "Image #1",
+      "original_source": {
+        "source": "PICSUM Test Images",
+        "url": "https://picsum.photos/600/400"
+      }
+    }
+  ]
+}

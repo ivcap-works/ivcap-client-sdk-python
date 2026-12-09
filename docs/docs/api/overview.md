@@ -52,6 +52,22 @@ is built from aspects.
 
 See: [Aspect](aspect.md)
 
+### [Dataset](dataset.md)
+
+`DatasetAspect` and `DatasetEntry` describe a group of files or aspects.
+`resolve_dataset` turns source-only drafts into resolved datasets using
+pluggable loaders; `DatasetCollection` provides client-side entry access.
+This is distinct from the DataFabric `Collection` membership API.
+
+See: [Dataset](dataset.md)
+
+### [Schema and Aspect References](schema.md)
+
+`with_schema` tags Pydantic models with an IVCAP `$schema` URN and supports
+optional aspect-reference resolution through validation context.
+
+See: [Schema and Aspect References](schema.md)
+
 ## Error Handling
 
 ### [Exceptions](exceptions.md)
@@ -83,6 +99,7 @@ from ivcap_client.service import Service
 from ivcap_client.job import Job, JobStatus
 from ivcap_client.artifact import Artifact
 from ivcap_client.aspect import Aspect
+from ivcap_client import DatasetAspect, DatasetLoader, resolve_dataset, with_schema
 from ivcap_client.exception import (
     IvcapError, IvcapApiError, ResourceNotFound,
     AmbiguousRequest, NotAuthorizedException

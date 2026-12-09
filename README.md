@@ -210,6 +210,34 @@ For the full picture — mode detection logic, unit-test patterns, and the
 
 ---
 
+## Schema-tagged Pydantic models
+
+The client SDK can tag Pydantic models with an IVCAP schema URN without
+installing `ivcap-service`:
+
+```python
+from pydantic import BaseModel
+from ivcap_client import with_schema
+
+@with_schema("urn:example:schema:request.1")
+class Request(BaseModel):
+    value: int
+
+request = Request(value=3)
+assert request.model_dump()["$schema"] == "urn:example:schema:request.1"
+```
+
+`with_schema` also supports aspect references by default when a resolver is
+provided in Pydantic's validation context. Use
+`make_aspect_resolver(ivcap)` and validate with
+`context={"resolve_aspect": make_aspect_resolver(ivcap)}`; set
+`aspect_refs=False` on the decorator to disable resolution. Without a resolver,
+validation makes no network requests and leaves references untouched.
+
+For detailed examples of dataset imports, loader plugins, scratch caching and
+schema-tagged models, see the [Dataset guide](./docs/docs/guides/datasets.md)
+and [Schema models guide](./docs/docs/guides/schema-models.md).
+
 ## Examples
 
 The [`examples/`](./examples/) directory contains ready-to-run scripts covering the most
@@ -227,9 +255,11 @@ common use cases:
 | [`run_crewai_agent.py`](./examples/run_crewai_agent.py) | Run a CrewAI agent via IVCAP |
 | [`batch_stress_test.py`](./examples/batch_stress_test.py) | Submit and monitor many parallel jobs |
 | [`lambda_stress_test.py`](./examples/lambda_stress_test.py) | Stress-test a Lambda-mode service |
+| [`import_dataset.py`](./examples/import_dataset.py) | Resolve a local dataset draft with a source-only image entry ([instructions](./examples/README-dataset.md)) |
 
-All examples read credentials from a `.env` file (or environment variables). See
-[`examples/_common.py`](./examples/_common.py) for the shared setup logic.
+Deployment-backed examples read credentials from a `.env` file (or environment
+variables); see [`examples/_common.py`](./examples/_common.py). The dataset
+import example uses `IVCAP.local()` instead and needs no credentials.
 
 ---
 

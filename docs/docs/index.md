@@ -10,13 +10,17 @@ Use it to:
 - ✅ **Monitor jobs** — poll status and retrieve results as jobs move through the platform
 - ✅ **Manage artifacts** — upload data files and download results (images, CSV, NetCDF, …)
 - ✅ **Work with the Datafabric** — read and write typed metadata (Aspects) attached to any platform entity; query provenance across the emergent knowledge graph
+- ✅ **Build dataset aspects** — resolve source-only drafts with pluggable downloaders and access entries with optional scratch caching
+- ✅ **Tag Pydantic models with schema URNs** — validate `$schema` and optionally resolve aspect references without installing `ivcap-service`
 - ✅ **Orchestrate workflows** — chain service calls, fan out parallel jobs, and integrate IVCAP into broader data pipelines or agentic systems
 
 > **Want to build and deploy your own analytic service on IVCAP?**
-> Use the [**ivcap-service-sdk**](https://pypi.org/project/ivcap_service/) instead.
+> Use the [**ivcap-service-sdk**](https://pypi.org/project/ivcap_service/) as well.
 > Packaging your code as an IVCAP service lets it take full advantage of the platform's
 > managed compute and storage, and makes it a reusable, discoverable building block
 > that other users and agents can invoke through the same API described here.
+> Dataset helpers and schema-tagged Pydantic models work with `ivcap-client`
+> alone; running a service requires the service SDK.
 
 ## Quick Example
 
@@ -70,6 +74,8 @@ IVCAP is built around five first-class concepts:
 - **[Running Jobs](guides/jobs.md)** — Submit and monitor job execution
 - **[Working with Artifacts](guides/artifacts.md)** — Upload, download, and manage data
 - **[The Datafabric & Aspects](guides/aspects.md)** — Read and write typed metadata
+- **[Dataset Aspects & Loaders](guides/datasets.md)** — Resolve and materialize dataset entries
+- **[Schema-Tagged Models](guides/schema-models.md)** — Add `$schema` to Pydantic models and resolve aspect references
 - **[Async Usage](guides/async-usage.md)** — asyncio patterns and parallel job management
 - **[Error Handling](guides/error-handling.md)** — Exception types and recovery patterns
 - **[Agent Integration](guides/agents.md)** — Build AI agents that use IVCAP services
@@ -86,6 +92,7 @@ The [`examples/`](https://github.com/ivcap-works/ivcap-client-sdk-python/tree/ma
 | `upload_artifact.py` | Upload a local file as an artifact |
 | `download_artifact.py` | Download artifact content |
 | `search_aspect.py` | Query the Datafabric for aspects |
+| `import_dataset.py` | Resolve a source-only draft into local artifacts |
 | `batch_stress_test.py` | Submit and monitor many parallel jobs |
 
 See the **[Examples section](examples/overview.md)** for annotated walkthroughs.

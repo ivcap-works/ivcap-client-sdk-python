@@ -5,7 +5,7 @@ most common IVCAP Client SDK use cases.
 
 ## Setup
 
-All examples share a common setup in `examples/_common.py`:
+Most deployment-backed examples share setup in `examples/_common.py`:
 
 ```python
 from dotenv import load_dotenv
@@ -23,7 +23,7 @@ IVCAP_URL=https://api.your-ivcap-deployment.net
 IVCAP_JWT=<your-jwt-token>
 ```
 
-Then run any example from the `examples/` directory:
+Then run a deployment-backed example from the `examples/` directory:
 
 ```bash
 cd examples/
@@ -53,6 +53,15 @@ python list_services.py
 | [`upload_artifact.py`](artifacts.md) | Upload a local file as an artifact |
 | [`download_artifact.py`](artifacts.md) | Download artifact content to disk |
 | [`list_artifacts.py`](artifacts.md) | Browse all artifacts with their metadata |
+
+### Dataset Imports (local mode)
+
+| Script | What it demonstrates |
+|---|---|
+| [`import_dataset.py`](datasets.md) | Resolve a source-only dataset draft into a local artifact (no credentials required) |
+
+This example runs from the repository root and downloads an image by default.
+See the [dataset example instructions](datasets.md) before running it.
 
 ### Aspects & Search
 

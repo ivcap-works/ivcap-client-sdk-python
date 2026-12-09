@@ -1,0 +1,54 @@
+entity,schema#aspect_internal_path,target_entity,distance
+urn:ivcap:job:803faf15-a709-4159-90d4-53c4d1e82d0e,urn:ivcap:schema:job.2#account,urn:ivcap:account:45a06508-5c3a-4678-8e6d-e6399bf27538,1
+urn:ivcap:job:803faf15-a709-4159-90d4-53c4d1e82d0e,urn:ivcap:schema:job.2#id,urn:ivcap:job:803faf15-a709-4159-90d4-53c4d1e82d0e,1
+urn:ivcap:job:803faf15-a709-4159-90d4-53c4d1e82d0e,urn:ivcap:schema:job.2#in-content.accession_urn,urn:ivcap:artifact:4f762e94-7c2e-49ec-b7cd-637e0bd33842 ,1
+urn:ivcap:job:803faf15-a709-4159-90d4-53c4d1e82d0e,urn:ivcap:schema:job.2#order-id,urn:ivcap:order:6d59574d-4155-4580-b0a0-faa671052d71,1
+urn:ivcap:job:803faf15-a709-4159-90d4-53c4d1e82d0e,urn:ivcap:schema:job.2#out-content-urn,urn:ivcap:aspect:3b640fc1-0080-4528-b5f9-db3c98c04725,1
+urn:ivcap:job:803faf15-a709-4159-90d4-53c4d1e82d0e,urn:ivcap:schema:job.2#policy,urn:ivcap:policy:ivcap.base.service,1
+urn:ivcap:job:803faf15-a709-4159-90d4-53c4d1e82d0e,urn:ivcap:schema:job.2#requester,urn:ivcap:principal:45a06508-5c3a-4678-8e6d-e6399bf27538:oauth2%7CAAF%7CcgbvZyhOsxxu6vjqPt0wierEzI8fzIX8P8FfBR04Ygk,1
+urn:ivcap:job:803faf15-a709-4159-90d4-53c4d1e82d0e,urn:ivcap:schema:job.2#service-id,urn:ivcap:service:edf4dbc6-9bcd-429b-9cad-0ff1cdc642c8,1
+urn:ivcap:job:803faf15-a709-4159-90d4-53c4d1e82d0e,urn:ivcap:schema:job.result.1#job-urn,urn:ivcap:job:803faf15-a709-4159-90d4-53c4d1e82d0e,1
+urn:ivcap:job:803faf15-a709-4159-90d4-53c4d1e82d0e,urn:ivcap:schema:job.result.1#result-urn,urn:ivcap:aspect:3b640fc1-0080-4528-b5f9-db3c98c04725,1
+urn:ivcap:job:803faf15-a709-4159-90d4-53c4d1e82d0e,urn:sd-genome-eng:schema:gene-extractor.extract-gff-feature.1#fasta_urn,urn:ivcap:artifact:4f762e94-7c2e-49ec-b7cd-637e0bd33842 #ncbi_dataset/data/GCF_018294505.1/GCF_018294505.1_IWGSC_CS_RefSeq_v2.1_genomic.fna,1
+urn:ivcap:job:803faf15-a709-4159-90d4-53c4d1e82d0e,urn:sd-genome-eng:schema:gene-extractor.extract-gff-feature.1#gff_urn,urn:ivcap:artifact:4f762e94-7c2e-49ec-b7cd-637e0bd33842 #ncbi_dataset/data/GCF_018294505.1/genomic.gff,1
+urn:ivcap:job:e064e742-d4ce-41f9-b5db-5e8100557ef0,urn:ivcap:schema:job.2#account,urn:ivcap:account:45a06508-5c3a-4678-8e6d-e6399bf27538,1
+urn:ivcap:job:e064e742-d4ce-41f9-b5db-5e8100557ef0,urn:ivcap:schema:job.2#id,urn:ivcap:job:e064e742-d4ce-41f9-b5db-5e8100557ef0,1
+urn:ivcap:job:e064e742-d4ce-41f9-b5db-5e8100557ef0,urn:ivcap:schema:job.2#order-id,urn:ivcap:order:503d67c6-9e5e-44f0-a89a-205a4973cbff,1
+urn:ivcap:job:e064e742-d4ce-41f9-b5db-5e8100557ef0,urn:ivcap:schema:job.2#out-content-urn,urn:ivcap:aspect:2d200327-b3a0-4b30-869e-1d1dbcae1293,1
+urn:ivcap:job:e064e742-d4ce-41f9-b5db-5e8100557ef0,urn:ivcap:schema:job.2#policy,urn:ivcap:policy:ivcap.base.service,1
+urn:ivcap:job:e064e742-d4ce-41f9-b5db-5e8100557ef0,urn:ivcap:schema:job.2#requester,urn:ivcap:principal:45a06508-5c3a-4678-8e6d-e6399bf27538:oauth2%7CAAF%7CcgbvZyhOsxxu6vjqPt0wierEzI8fzIX8P8FfBR04Ygk,1
+urn:ivcap:job:e064e742-d4ce-41f9-b5db-5e8100557ef0,urn:ivcap:schema:job.2#service-id,urn:ivcap:service:ce62b5cb-ebed-4f91-854b-57fa1aa88c00,1
+urn:ivcap:job:e064e742-d4ce-41f9-b5db-5e8100557ef0,urn:ivcap:schema:job.result.1#job-urn,urn:ivcap:job:e064e742-d4ce-41f9-b5db-5e8100557ef0,1
+urn:ivcap:job:e064e742-d4ce-41f9-b5db-5e8100557ef0,urn:ivcap:schema:job.result.1#result-urn,urn:ivcap:aspect:2d200327-b3a0-4b30-869e-1d1dbcae1293,1
+urn:ivcap:job:2f49a742-4034-4f37-9a76-d4ec9fafbe9b,urn:ivcap:schema:job.2#account,urn:ivcap:account:45a06508-5c3a-4678-8e6d-e6399bf27538,1
+urn:ivcap:job:2f49a742-4034-4f37-9a76-d4ec9fafbe9b,urn:ivcap:schema:job.2#id,urn:ivcap:job:2f49a742-4034-4f37-9a76-d4ec9fafbe9b,1
+urn:ivcap:job:2f49a742-4034-4f37-9a76-d4ec9fafbe9b,urn:ivcap:schema:job.2#in-content.accession_urn,urn:ivcap:artifact:4f762e94-7c2e-49ec-b7cd-637e0bd33842 ,1
+urn:ivcap:job:2f49a742-4034-4f37-9a76-d4ec9fafbe9b,urn:ivcap:schema:job.2#order-id,urn:ivcap:order:b63326a5-20ff-46d5-9070-f66083a32d34,1
+urn:ivcap:job:2f49a742-4034-4f37-9a76-d4ec9fafbe9b,urn:ivcap:schema:job.2#out-content-urn,urn:ivcap:aspect:986eb545-8cde-4414-b01e-fe98634c2fa4,1
+urn:ivcap:job:2f49a742-4034-4f37-9a76-d4ec9fafbe9b,urn:ivcap:schema:job.2#policy,urn:ivcap:policy:ivcap.base.service,1
+urn:ivcap:job:2f49a742-4034-4f37-9a76-d4ec9fafbe9b,urn:ivcap:schema:job.2#requester,urn:ivcap:principal:45a06508-5c3a-4678-8e6d-e6399bf27538:oauth2%7CAAF%7CcgbvZyhOsxxu6vjqPt0wierEzI8fzIX8P8FfBR04Ygk,1
+urn:ivcap:job:2f49a742-4034-4f37-9a76-d4ec9fafbe9b,urn:ivcap:schema:job.2#service-id,urn:ivcap:service:7c9535e6-281b-4f81-8b2b-402a5c48b261,1
+urn:ivcap:job:2f49a742-4034-4f37-9a76-d4ec9fafbe9b,urn:ivcap:schema:job.result.1#job-urn,urn:ivcap:job:2f49a742-4034-4f37-9a76-d4ec9fafbe9b,1
+urn:ivcap:job:2f49a742-4034-4f37-9a76-d4ec9fafbe9b,urn:ivcap:schema:job.result.1#result-urn,urn:ivcap:aspect:986eb545-8cde-4414-b01e-fe98634c2fa4,1
+urn:ivcap:job:2f49a742-4034-4f37-9a76-d4ec9fafbe9b,urn:sd-genome-eng:schema:offtargets.scan-result.1#genome.source,urn:ivcap:artifact:4f762e94-7c2e-49ec-b7cd-637e0bd33842 #ncbi_dataset/data/GCF_018294505.1/GCF_018294505.1_IWGSC_CS_RefSeq_v2.1_genomic.fna,1
+urn:ivcap:artifact:4f762e94-7c2e-49ec-b7cd-637e0bd33842,urn:ivcap:schema:artifact.1#account-id,urn:ivcap:account:45a06508-5c3a-4678-8e6d-e6399bf27538,2
+urn:ivcap:artifact:4f762e94-7c2e-49ec-b7cd-637e0bd33842,urn:ivcap:schema:artifact.1#id,urn:ivcap:artifact:4f762e94-7c2e-49ec-b7cd-637e0bd33842,2
+urn:ivcap:artifact:4f762e94-7c2e-49ec-b7cd-637e0bd33842,urn:ivcap:schema:artifact.1#policy-id,urn:ivcap:policy:ivcap.open.artifact,2
+urn:ivcap:aspect:3b640fc1-0080-4528-b5f9-db3c98c04725,urn:sd-genome-eng:schema:gene-extractor.extract-gff-feature.1#fasta_urn,urn:ivcap:artifact:4f762e94-7c2e-49ec-b7cd-637e0bd33842 #ncbi_dataset/data/GCF_018294505.1/GCF_018294505.1_IWGSC_CS_RefSeq_v2.1_genomic.fna,2
+urn:ivcap:aspect:3b640fc1-0080-4528-b5f9-db3c98c04725,urn:sd-genome-eng:schema:gene-extractor.extract-gff-feature.1#gff_urn,urn:ivcap:artifact:4f762e94-7c2e-49ec-b7cd-637e0bd33842 #ncbi_dataset/data/GCF_018294505.1/genomic.gff,2
+urn:ivcap:service:edf4dbc6-9bcd-429b-9cad-0ff1cdc642c8,urn:sd-core:schema.ai-tool.1#id,urn:sd-core:ai-tool.extract_gff_feature,2
+urn:ivcap:service:edf4dbc6-9bcd-429b-9cad-0ff1cdc642c8,urn:sd-core:schema.ai-tool.1#service-id,urn:ivcap:service:edf4dbc6-9bcd-429b-9cad-0ff1cdc642c8,2
+urn:ivcap:service:edf4dbc6-9bcd-429b-9cad-0ff1cdc642c8,urn:ivcap:schema.service.2#$id,urn:ivcap:service:edf4dbc6-9bcd-429b-9cad-0ff1cdc642c8,2
+urn:ivcap:service:edf4dbc6-9bcd-429b-9cad-0ff1cdc642c8,urn:ivcap:schema.service.2#controller-schema,urn:ivcap:schema.service.rest.1,2
+urn:ivcap:service:edf4dbc6-9bcd-429b-9cad-0ff1cdc642c8,urn:ivcap:schema.service.2#policy,urn:ivcap:policy:ivcap.open.service,2
+urn:ivcap:service:ce62b5cb-ebed-4f91-854b-57fa1aa88c00,urn:sd-core:schema.ai-tool.1#id,urn:sd-core:ai-tool.predict_cas12a_binding_sites,2
+urn:ivcap:service:ce62b5cb-ebed-4f91-854b-57fa1aa88c00,urn:sd-core:schema.ai-tool.1#service-id,urn:ivcap:service:ce62b5cb-ebed-4f91-854b-57fa1aa88c00,2
+urn:ivcap:service:ce62b5cb-ebed-4f91-854b-57fa1aa88c00,urn:ivcap:schema.service.2#$id,urn:ivcap:service:ce62b5cb-ebed-4f91-854b-57fa1aa88c00,2
+urn:ivcap:service:ce62b5cb-ebed-4f91-854b-57fa1aa88c00,urn:ivcap:schema.service.2#controller-schema,urn:ivcap:schema.service.rest.1,2
+urn:ivcap:service:ce62b5cb-ebed-4f91-854b-57fa1aa88c00,urn:ivcap:schema.service.2#policy,urn:ivcap:policy:ivcap.open.service,2
+urn:ivcap:aspect:986eb545-8cde-4414-b01e-fe98634c2fa4,urn:sd-genome-eng:schema:offtargets.scan-result.1#genome.source,urn:ivcap:artifact:4f762e94-7c2e-49ec-b7cd-637e0bd33842 #ncbi_dataset/data/GCF_018294505.1/GCF_018294505.1_IWGSC_CS_RefSeq_v2.1_genomic.fna,2
+urn:ivcap:service:7c9535e6-281b-4f81-8b2b-402a5c48b261,urn:sd-core:schema.ai-tool.1#id,urn:sd-core:ai-tool.scan_offtargets,2
+urn:ivcap:service:7c9535e6-281b-4f81-8b2b-402a5c48b261,urn:sd-core:schema.ai-tool.1#service-id,urn:ivcap:service:7c9535e6-281b-4f81-8b2b-402a5c48b261,2
+urn:ivcap:service:7c9535e6-281b-4f81-8b2b-402a5c48b261,urn:ivcap:schema.service.2#$id,urn:ivcap:service:7c9535e6-281b-4f81-8b2b-402a5c48b261,2
+urn:ivcap:service:7c9535e6-281b-4f81-8b2b-402a5c48b261,urn:ivcap:schema.service.2#controller-schema,urn:ivcap:schema.service.rest.1,2
+urn:ivcap:service:7c9535e6-281b-4f81-8b2b-402a5c48b261,urn:ivcap:schema.service.2#policy,urn:ivcap:policy:ivcap.open.service,2

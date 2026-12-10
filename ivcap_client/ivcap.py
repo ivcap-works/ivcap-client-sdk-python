@@ -45,8 +45,10 @@ from ivcap_client.collection import (
     remove_item_from_collection,
     retract_collection,
 )
+from ivcap_client.dataset_model import DatasetAspect
 from ivcap_client.exception import (
     AmbiguousRequest,
+    IvcapApiError,
     MissingParameterValue,
     ResourceNotFound,
 )
@@ -405,6 +407,33 @@ class IVCAP:
         if not aspect_id.startswith(prefix):
             aspect_id = prefix + aspect_id
         return Aspect(self, id=aspect_id).refresh()
+
+    def get_dataset(self, aspect_urn: URN) -> DatasetAspect:
+        """Load and validate a dataset aspect by its aspect URN (not an entity URN).
+
+        Only the aspect record is read; referenced dataset entries are not fetched
+        or materialized. Works in both platform and local modes.
+
+        Raises:
+            ValueError: If the URN is not an aspect URN or the record has the
+                wrong schema.
+            ResourceNotFound: If the aspect does not exist.
+            pydantic.ValidationError: If the aspect content is not a valid dataset.
+        """
+        if not aspect_urn.startswith("urn:ivcap:aspect:"):
+            raise ValueError(f"Expected a dataset aspect URN, got {aspect_urn!r}")
+        try:
+            aspect = self.get_aspect(aspect_urn)
+        except IvcapApiError as exc:
+            if exc.status_code == 404:
+                raise ResourceNotFound(aspect_urn) from exc
+            raise
+        if aspect.schema != "urn:ivcap:schema:dataset.1":
+            raise ValueError(
+                f"Aspect {aspect_urn!r} has schema {aspect.schema!r}; "
+                "expected 'urn:ivcap:schema:dataset.1'"
+            )
+        return DatasetAspect.model_validate(aspect.content)
 
     def list_aspects(
         self,

@@ -14,6 +14,28 @@ This is **not** the DataFabric [Collection](collections.md) feature:
 
 ## Read a resolved dataset
 
+If a dataset aspect is already stored, load it by its **aspect URN** (not the
+entity URN) in either platform or local mode:
+
+```python
+from ivcap_client import IVCAP, DatasetCollection
+
+ivcap = IVCAP()  # or IVCAP.local(base_dir="/tmp/my-ivcap-artifacts")
+dataset = ivcap.get_dataset("urn:ivcap:aspect:<uuid>")
+collection = DatasetCollection(dataset, ivcap)
+print(collection.list_labels())
+```
+
+`get_dataset` reads the aspect record, requires its schema to be
+`urn:ivcap:schema:dataset.1`, and validates its content as a `DatasetAspect`.
+It raises `ResourceNotFound` if the aspect is missing, `ValueError` for a
+non-aspect URN or wrong record schema, and Pydantic `ValidationError` for
+invalid content. It does **not** download, upload, or materialize entries;
+`DatasetCollection.materialize(label)` is an explicit separate step. Loading
+by entity URN is not supported because an entity can have multiple aspects.
+
+For an in-memory resolved payload, validate it directly:
+
 ```python
 from ivcap_client import DatasetAspect, DatasetCollection, IVCAP
 

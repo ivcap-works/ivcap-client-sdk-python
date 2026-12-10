@@ -14,6 +14,14 @@ for draft resolution, side effects, and caching behavior.
 
 ::: ivcap_client.dataset_model.DatasetEntryDownloader
 
+## Load a stored dataset aspect
+
+`IVCAP.get_dataset(aspect_urn)` returns a validated `DatasetAspect` in both
+platform and local mode. It reads only the aspect record, not its entries.
+See the [dataset guide](../guides/datasets.md) for error behavior and examples.
+
+::: ivcap_client.ivcap.IVCAP.get_dataset
+
 ## Resolve a draft and configure loaders
 
 ::: ivcap_client.dataset_loader.resolve_dataset

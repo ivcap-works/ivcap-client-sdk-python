@@ -15,17 +15,21 @@
         <link rel="canonical" href="https://ivcap-works.github.io/ivcap-client-sdk-python/guides/local-mode/">
       
       
+        <link rel="prev" href="../artifacts/">
+      
+      
+        <link rel="next" href="../aspects/">
       
       
         
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
-        <title>Local Mode — Testing Services Without a Platform - IVCAP Client SDK (Python)</title>
+        <title>Local Mode - IVCAP Client SDK (Python)</title>
       
     
     
@@ -113,7 +117,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Local Mode — Testing Services Without a Platform
+              Local Mode
             
           </span>
         </div>
@@ -192,7 +196,7 @@
     ivcap-client-sdk-python
     <ul class="md-source__facts">
       <li class="md-source__fact md-source__fact--version">
-        v0.47.27
+        v0.47.31
       </li>
     </ul>
   </div>
@@ -257,10 +261,12 @@
   
   
   
+    
+  
   
     
     
-      <li class="md-tabs__item">
+      <li class="md-tabs__item md-tabs__item--active">
         <a href="../overview/" class="md-tabs__link">
           
   
@@ -416,7 +422,7 @@
     ivcap-client-sdk-python
     <ul class="md-source__facts">
       <li class="md-source__fact md-source__fact--version">
-        v0.47.27
+        v0.47.31
       </li>
     </ul>
   </div>
@@ -600,26 +606,31 @@
       
   
   
+    
   
   
+  
     
     
     
     
+      
+        
+        
       
       
         
       
     
     
-    <li class="md-nav__item md-nav__item--nested">
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
         
           
-          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
             
   
   
@@ -637,7 +648,7 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
           <label class="md-nav__title" for="__nav_3">
             <span class="md-nav__icon md-icon"></span>
             
@@ -764,6 +775,230 @@
                 
   
   
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Local Mode
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Local Mode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#table-of-contents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Table of Contents
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-three-operating-modes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Three Operating Modes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mode-1-platform-external-access" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mode 1 — Platform (External Access)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mode-2-platform-inside-a-container" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mode 2 — Platform (Inside a Container)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mode-3-local-mode-no-platform-required" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mode 3 — Local Mode (No Platform Required)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Mode 3 — Local Mode (No Platform Required)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#local-directory-layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Local directory layout
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#configuring-the-base-directory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Configuring the base directory
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#forcing-local-mode-in-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Forcing local mode in tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-localivcap-supports" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What LocalIVCAP supports
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#resolving-real-platform-artifact-urns-locally" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Resolving real platform artifact URNs locally
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#detecting-the-active-mode-at-runtime" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Detecting the active mode at runtime
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#writing-code-that-works-in-all-three-modes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Writing Code That Works in All Three Modes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#see-also" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        See Also
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
   
   
     <li class="md-nav__item">
@@ -803,6 +1038,62 @@
     
   
     Collections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../datasets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dataset Aspects & Loaders
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../schema-models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Schema-Tagged Models
   
 
     
@@ -1190,6 +1481,62 @@
   
   
     <li class="md-nav__item">
+      <a href="../../api/dataset/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dataset
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/schema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Schema & Aspect References
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../api/exceptions/" class="md-nav__link">
         
   
@@ -1425,6 +1772,34 @@
     
   
     Collections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/datasets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datasets
   
 
     
@@ -2009,8 +2384,8 @@ results, and annotating artifacts.</p>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">job</span> <span class="o">=</span> <span class="n">svc</span><span class="o">.</span><span class="n">request_job</span><span class="p">(</span><span class="n">io</span><span class="o">.</span><span class="n">StringIO</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s2">"input"</span><span class="p">:</span> <span class="n">artifact</span><span class="o">.</span><span class="n">id</span><span class="p">})))</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="k">while</span> <span class="ow">not</span> <span class="n">job</span><span class="o">.</span><span class="n">finished</span><span class="p">:</span>
 <a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>    <span class="n">job</span><span class="o">.</span><span class="n">refresh</span><span class="p">()</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="nb">print</span><span class="p">(</span><span class="n">job</span><span class="o">.</span><span class="n">result</span><span class="p">)</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="k">if</span> <span class="n">job</span><span class="o">.</span><span class="n">succeeded</span><span class="p">:</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">job</span><span class="o">.</span><span class="n">result</span><span class="p">)</span>
 </code></pre></div>
 <p><strong>Credentials:</strong> Set these in your environment or a <code>.env</code> file:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>IVCAP_URL=https://api.your-ivcap-deployment.net
@@ -2073,7 +2448,7 @@ artifacts and aspects under a local directory. No network calls are made.</p>
 <a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># Works exactly like the platform version</span>
 <a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="n">artifact</span> <span class="o">=</span> <span class="n">ivcap</span><span class="o">.</span><span class="n">upload_artifact</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"result.csv"</span><span class="p">,</span> <span class="n">file_path</span><span class="o">=</span><span class="s2">"/tmp/result.csv"</span><span class="p">)</span>
 <a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="nb">print</span><span class="p">(</span><span class="n">artifact</span><span class="o">.</span><span class="n">id</span><span class="p">)</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># urn:file:///abs/path/to/ivcap-artifacts/artifacts/result.csv</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># urn:file:///abs/path/to/ivcap_local/artifacts/result.csv</span>
 <a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
 <a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="n">aspect</span> <span class="o">=</span> <span class="n">ivcap</span><span class="o">.</span><span class="n">add_aspect</span><span class="p">(</span>
 <a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>    <span class="n">entity</span><span class="o">=</span><span class="n">artifact</span><span class="o">.</span><span class="n">id</span><span class="p">,</span>
@@ -2083,9 +2458,9 @@ artifacts and aspects under a local directory. No network calls are made.</p>
 <a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="c1"># urn:ivcap:aspect:&lt;uuid&gt;</span>
 </code></pre></div>
 <h3 id="local-directory-layout">Local directory layout<a class="headerlink" href="#local-directory-layout" title="Permanent link">&para;</a></h3>
-<p>All data is stored under <code>base_dir</code> (default: <code>ivcap-artifacts</code> in the current
+<p>All data is stored under <code>base_dir</code> (default: <code>ivcap_local</code> in the current
 working directory):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>ivcap-artifacts/
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>ivcap_local/
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  artifacts/          ← files written by upload_artifact()
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    result.csv
 <a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    deep/nested/file.nc
@@ -2103,7 +2478,7 @@ working directory):</p>
    <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">IVCAP_LOCAL_DIR</span><span class="o">=</span>./test-output
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>python<span class="w"> </span>my_service.py
 </code></pre></div></li>
-<li><strong>Default:</strong> <code>ivcap-artifacts</code> (relative to the current working directory)</li>
+<li><strong>Default:</strong> <code>ivcap_local</code> (relative to the current working directory)</li>
 </ol>
 <h3 id="forcing-local-mode-in-tests">Forcing local mode in tests<a class="headerlink" href="#forcing-local-mode-in-tests" title="Permanent link">&para;</a></h3>
 <p>Use <code>IVCAP.local()</code> or construct <code>LocalIVCAP</code> directly to guarantee local mode
@@ -2133,6 +2508,9 @@ regardless of which environment variables happen to be set — useful in unit te
 <h3 id="what-localivcap-supports">What <code>LocalIVCAP</code> supports<a class="headerlink" href="#what-localivcap-supports" title="Permanent link">&para;</a></h3>
 <p><code>LocalIVCAP</code> is a <strong>subclass of <code>IVCAP</code></strong> and covers the operations needed to run and
 test service logic locally:</p>
+<p>Aspects written with <code>add_aspect()</code> can be read back using <code>get_aspect(aspect_urn)</code>;
+<code>get_dataset(aspect_urn)</code> validates a stored dataset aspect without downloading
+its entries. See the <a href="../datasets/">dataset guide</a> for the separate import workflow.</p>
 <p><strong>Artifacts</strong></p>
 <table>
 <thead>
@@ -2264,7 +2642,7 @@ calling it:</p>
   shown below. The right implementation (<code>LocalIVCAP</code> vs. platform <code>IVCAP</code>) is injected
   automatically from environment variables.</li>
 <li><strong><code>ivcap-service-sdk</code> worker functions</strong> (<code>def process_job(req, ctxt: JobContext)</code>)
-  — as covered in <a href="#mode-2--platform-inside-a-container">Mode 2</a>, use <code>ctxt.ivcap</code>
+  — as covered in <a href="#mode-2-platform-inside-a-container">Mode 2</a>, use <code>ctxt.ivcap</code>
   instead of calling <code>IVCAP()</code> yourself; the SDK already constructs and injects a
   correctly configured handle (platform-connected when deployed, and whatever you
   configure your test <code>JobContext</code> fixture to return — typically a <code>LocalIVCAP</code> — when
@@ -2294,7 +2672,7 @@ calling it:</p>
 <p><strong>To run locally:</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># No IVCAP_URL set → LocalIVCAP</span>
 <a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>python<span class="w"> </span>my_script.py<span class="w"> </span>input.csv
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="c1"># Result artifact: urn:file:///abs/path/to/ivcap-artifacts/artifacts/output.nc</span>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="c1"># Result artifact: urn:file:///abs/path/to/ivcap_local/artifacts/output.nc</span>
 </code></pre></div>
 <p><strong>To run against a live platform (e.g. a standalone orchestration script, not an
 <code>ivcap-service-sdk</code> worker):</strong></p>
@@ -2306,7 +2684,7 @@ calling it:</p>
 <blockquote>
 <p>If this logic instead lives inside an <code>ivcap-service-sdk</code> <code>process_job</code> worker, don't
 call <code>IVCAP()</code> at all — pass/use <code>ctxt.ivcap</code> as described in
-<a href="#mode-2--platform-inside-a-container">Mode 2</a>.</p>
+<a href="#mode-2-platform-inside-a-container">Mode 2</a>.</p>
 </blockquote>
 <hr />
 <h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>

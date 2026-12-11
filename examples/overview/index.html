@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -196,7 +196,7 @@
     ivcap-client-sdk-python
     <ul class="md-source__facts">
       <li class="md-source__fact md-source__fact--version">
-        v0.47.27
+        v0.47.31
       </li>
     </ul>
   </div>
@@ -422,7 +422,7 @@
     ivcap-client-sdk-python
     <ul class="md-source__facts">
       <li class="md-source__fact md-source__fact--version">
-        v0.47.27
+        v0.47.31
       </li>
     </ul>
   </div>
@@ -773,6 +773,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../guides/local-mode/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Local Mode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../guides/aspects/" class="md-nav__link">
         
   
@@ -809,6 +837,62 @@
     
   
     Collections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/datasets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dataset Aspects & Loaders
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/schema-models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Schema-Tagged Models
   
 
     
@@ -1196,6 +1280,62 @@
   
   
     <li class="md-nav__item">
+      <a href="../../api/dataset/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dataset
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/schema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Schema & Aspect References
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../api/exceptions/" class="md-nav__link">
         
   
@@ -1404,6 +1544,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#dataset-imports-local-mode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dataset Imports (local mode)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#aspects-search" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1577,6 +1728,34 @@
     
   
     Collections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../datasets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datasets
   
 
     
@@ -1965,6 +2144,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#dataset-imports-local-mode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dataset Imports (local mode)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#aspects-search" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2026,7 +2216,7 @@
 <p>The <code>examples/</code> directory contains ready-to-run Python scripts that demonstrate the
 most common IVCAP Client SDK use cases.</p>
 <h2 id="setup">Setup<a class="headerlink" href="#setup" title="Permanent link">&para;</a></h2>
-<p>All examples share a common setup in <code>examples/_common.py</code>:</p>
+<p>Most deployment-backed examples share setup in <code>examples/_common.py</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">dotenv</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_dotenv</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ivcap_client.ivcap</span><span class="w"> </span><span class="kn">import</span> <span class="n">IVCAP</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
@@ -2034,11 +2224,12 @@ most common IVCAP Client SDK use cases.</p>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">load_dotenv</span><span class="p">(</span><span class="s1">'.dbg-env'</span><span class="p">)</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">ivcap</span> <span class="o">=</span> <span class="n">IVCAP</span><span class="p">()</span>
 </code></pre></div>
-<p>Create a <code>.dbg-env</code> file in the <code>examples/</code> directory:</p>
+<p>Create a <code>.dbg-env</code> file in the directory from which you run the script
+(<code>examples/</code> in the command below):</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>IVCAP_URL=https://api.your-ivcap-deployment.net
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>IVCAP_JWT=&lt;your-jwt-token&gt;
 </code></pre></div>
-<p>Then run any example from the <code>examples/</code> directory:</p>
+<p>Then run a deployment-backed example from the <code>examples/</code> directory:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">cd</span><span class="w"> </span>examples/
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>python<span class="w"> </span>list_services.py
 </code></pre></div>
@@ -2054,7 +2245,7 @@ most common IVCAP Client SDK use cases.</p>
 <tbody>
 <tr>
 <td><a href="../services/"><code>list_services.py</code></a></td>
-<td>List and inspect all available services with their parameters</td>
+<td>Compare service IDs with service-aspect IDs and entity URNs across all pages</td>
 </tr>
 <tr>
 <td><a href="../services/"><code>find_service_by_name.py</code></a></td>
@@ -2104,6 +2295,23 @@ most common IVCAP Client SDK use cases.</p>
 </tr>
 </tbody>
 </table>
+<h3 id="dataset-imports-local-mode">Dataset Imports (local mode)<a class="headerlink" href="#dataset-imports-local-mode" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Script</th>
+<th>What it demonstrates</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../datasets/"><code>import_dataset.py</code></a></td>
+<td>Resolve a source-only dataset draft into a local artifact (no credentials required)</td>
+</tr>
+</tbody>
+</table>
+<p>This example runs from the repository root and downloads an image by default.
+See the <a href="../datasets/">dataset example instructions</a> before running it.</p>
 <h3 id="aspects-search">Aspects &amp; Search<a class="headerlink" href="#aspects-search" title="Permanent link">&para;</a></h3>
 <table>
 <thead>

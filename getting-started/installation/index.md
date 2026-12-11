@@ -4,7 +4,8 @@
 
 - Python 3.11 or higher
 - pip or poetry package manager
-- Access to an IVCAP deployment (URL and JWT token)
+- Access to an IVCAP deployment (URL and JWT token) for platform operations;
+  local artifact/aspect and dataset workflows work offline
 
 ## From PyPI
 

@@ -63,7 +63,7 @@ completes or the timeout elapses:
 # Block up to 120 seconds server-side
 job = svc.request_job(req, timeout=120)
 
-# Block indefinitely
+# None sends a zero timeout header, just like the default
 job = svc.request_job(req, timeout=None)
 ```
 
@@ -87,10 +87,10 @@ from ivcap_client import JobStatus
 
 while not job.finished:
     time.sleep(5)
-    job.refresh()             # pull latest state from server
 
 print(job.status())           # JobStatus.SUCCEEDED / .FAILED / .ERROR
-print(job.result)             # parsed response body
+if job.succeeded:
+    print(job.result)         # parsed response body
 ```
 
 `job.finished` is `True` when status is `SUCCEEDED`, `FAILED`, or `ERROR`.
@@ -113,7 +113,7 @@ if job.status() == JobStatus.SUCCEEDED:
 |---|---|
 | `job.id` | URN of the job |
 | `job.status()` | Current `JobStatus` (re-fetched from server) |
-| `job.finished` | `True` if SUCCEEDED, FAILED, or ERROR |
+| `job.finished` | `True` if SUCCEEDED, FAILED, or ERROR; refreshes while running |
 | `job.succeeded` | `True` only if SUCCEEDED |
 | `job.result` | Result payload (fetched on demand) |
 | `job.refresh()` | Pull latest state from the server |
@@ -154,7 +154,6 @@ from ivcap_client import JobStatus
 
 while not job.finished:
     time.sleep(5)
-    job.refresh()
 
 if job.status() == JobStatus.SUCCEEDED:
     print("Done:", job.result)

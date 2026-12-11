@@ -1,7 +1,8 @@
 # Async Usage
 
-The IVCAP Client SDK provides `_async` variants of all major operations for use with
-Python's `asyncio`. This is especially useful for running many jobs in parallel.
+The IVCAP Client SDK provides async job submission and monitoring for use with
+Python's `asyncio`. Other client methods such as `list_services()` and
+`get_dataset()` are synchronous; do not call them in a hot event loop.
 
 ## When to Use Async
 
@@ -13,6 +14,7 @@ Python's `asyncio`. This is especially useful for running many jobs in parallel.
 
 ```python
 import asyncio
+from ivcap_client import JobStatus
 from ivcap_client.ivcap import IVCAP
 
 async def run():
@@ -23,27 +25,24 @@ async def run():
     Model = await svc.request_model_async()
     req = Model(duration_seconds=2)
 
-    # Submit job and wait until finished
+    # request_job_async waits until the job finishes
     job = await svc.request_job_async(req)
-    result = await job.result_async()
-    print(result)
+    if await job.status_async(refresh=False) == JobStatus.SUCCEEDED:
+        print(await job.result_async())
 
 asyncio.run(run())
 ```
 
-## Async Polling Loop
+## Bounding the Wait
 
-When you don't want to block indefinitely, use an async polling loop:
+`request_job_async` already polls until completion. Bound the wait with
+`max_wait_time` (raising `TimeoutError` if it expires):
 
 ```python
 async def run():
     svc = ivcap.get_service("urn:ivcap:service:<uuid>")
     Model = await svc.request_model_async()
-    job = await svc.request_job_async(Model(duration_seconds=5), max_wait_time=None)
-
-    while not await job.finished_async():
-        await asyncio.sleep(5)
-
+    job = await svc.request_job_async(Model(duration_seconds=5), max_wait_time=120)
     status = await job.status_async(refresh=False)
     print(status)
 ```
@@ -54,12 +53,14 @@ Use `asyncio.gather()` to submit and wait for multiple jobs concurrently:
 
 ```python
 import asyncio
+from ivcap_client import JobStatus
 from ivcap_client.ivcap import IVCAP
 
 async def run_job(svc, req):
     job = await svc.request_job_async(req)
-    result = await job.result_async()
-    return result
+    if await job.status_async(refresh=False) != JobStatus.SUCCEEDED:
+        raise RuntimeError(f"Job {job.id} did not succeed")
+    return await job.result_async()
 
 async def run_all():
     ivcap = IVCAP()

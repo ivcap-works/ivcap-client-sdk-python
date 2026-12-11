@@ -15,7 +15,7 @@
         <link rel="canonical" href="https://ivcap-works.github.io/ivcap-client-sdk-python/api/exceptions/">
       
       
-        <link rel="prev" href="../collection/">
+        <link rel="prev" href="../schema/">
       
       
         <link rel="next" href="../../examples/overview/">
@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -196,7 +196,7 @@
     ivcap-client-sdk-python
     <ul class="md-source__facts">
       <li class="md-source__fact md-source__fact--version">
-        v0.47.27
+        v0.47.31
       </li>
     </ul>
   </div>
@@ -422,7 +422,7 @@
     ivcap-client-sdk-python
     <ul class="md-source__facts">
       <li class="md-source__fact md-source__fact--version">
-        v0.47.27
+        v0.47.31
       </li>
     </ul>
   </div>
@@ -773,6 +773,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../guides/local-mode/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Local Mode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../guides/aspects/" class="md-nav__link">
         
   
@@ -809,6 +837,62 @@
     
   
     Collections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/datasets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dataset Aspects & Loaders
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/schema-models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Schema-Tagged Models
   
 
     
@@ -1198,6 +1282,62 @@
                 
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="../dataset/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dataset
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../schema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Schema & Aspect References
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
     
   
   
@@ -1272,10 +1412,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#hierarchy" class="md-nav__link">
+  <a href="#what-to-catch" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Hierarchy
+        What to catch
       
     </span>
   </a>
@@ -1630,6 +1770,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../examples/datasets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datasets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../examples/async-parallel/" class="md-nav__link">
         
   
@@ -1953,10 +2121,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#hierarchy" class="md-nav__link">
+  <a href="#what-to-catch" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Hierarchy
+        What to catch
       
     </span>
   </a>
@@ -2093,31 +2261,59 @@
 <code>ivcap_client.exception</code>.</p>
 <h2 id="quick-reference">Quick Reference<a class="headerlink" href="#quick-reference" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ivcap_client.exception</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">IvcapError</span><span class="p">,</span>                       <span class="c1"># base class</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">IvcapError</span><span class="p">,</span>                       <span class="c1"># base for API and artifact-size errors</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">IvcapApiError</span><span class="p">,</span>                    <span class="c1"># HTTP errors (.status_code, .operation)</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">NotAuthorizedException</span><span class="p">,</span>           <span class="c1"># 401/403</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">ResourceNotFound</span><span class="p">,</span>                 <span class="c1"># 404</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">ResourceNotFound</span><span class="p">,</span>                 <span class="c1"># missing resource in selected lookup methods</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">AmbiguousRequest</span><span class="p">,</span>                 <span class="c1"># multiple matches for get_service_by_name</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">MissingParameterValue</span><span class="p">,</span>            <span class="c1"># missing required parameter</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">ArtifactTooLargeForDataUrlError</span><span class="p">,</span>  <span class="c1"># Artifact.as_data_url() exceeded max_length</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="p">)</span>
 </code></pre></div>
-<h2 id="hierarchy">Hierarchy<a class="headerlink" href="#hierarchy" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Exception
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>├── IvcapError
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>│   ├── IvcapApiError
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>│   │   ├── NotAuthorizedException
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>│   │   └── HttpException            (backward-compat alias)
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>│   └── ArtifactTooLargeForDataUrlError
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>├── ResourceNotFound
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>├── AmbiguousRequest
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>└── MissingParameterValue
-</code></pre></div>
+<h2 id="what-to-catch">What to catch<a class="headerlink" href="#what-to-catch" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Exception</th>
+<th>Typical case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>IvcapApiError</code></td>
+<td>Platform HTTP failure; inspect <code>status_code</code></td>
+</tr>
+<tr>
+<td><code>NotAuthorizedException</code></td>
+<td>HTTP 401/403</td>
+</tr>
+<tr>
+<td><code>ArtifactTooLargeForDataUrlError</code></td>
+<td>Artifact exceeds <code>as_data_url(max_length=...)</code></td>
+</tr>
+<tr>
+<td><code>ResourceNotFound</code></td>
+<td>Missing service, collection or local aspect; <code>get_dataset</code> maps a 404 to this</td>
+</tr>
+<tr>
+<td><code>AmbiguousRequest</code></td>
+<td>Name lookup matched multiple services</td>
+</tr>
+<tr>
+<td><code>MissingParameterValue</code></td>
+<td>Required aspect argument omitted</td>
+</tr>
+<tr>
+<td><code>ValueError</code> / Pydantic <code>ValidationError</code></td>
+<td>Wrong dataset URN/schema or invalid dataset content</td>
+</tr>
+</tbody>
+</table>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p><code>ResourceNotFound</code>, <code>AmbiguousRequest</code>, and <code>MissingParameterValue</code> inherit
 directly from the built-in <code>Exception</code>, <strong>not</strong> from <code>IvcapError</code>. Catch
-<code>IvcapError</code> to handle HTTP/API errors only; use individual exception types
+<code>IvcapError</code> to handle HTTP/API and artifact-size errors; use individual exception types
 (or the base <code>Exception</code>) when you also need to catch these.</p>
 </div>
 <h2 id="exception-documentation">Exception Documentation<a class="headerlink" href="#exception-documentation" title="Permanent link">&para;</a></h2>

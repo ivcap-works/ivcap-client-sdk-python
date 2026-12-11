@@ -19,7 +19,8 @@ All list methods return iterators; authentication is via JWT token or environmen
 
 - Python 3.11 or higher
 - pip or poetry package manager
-- Access to an IVCAP deployment (URL and JWT token)
+- Access to an IVCAP deployment (URL and JWT token) for platform operations;
+  local artifact/aspect and dataset workflows work offline
 
 ## From PyPI
 
@@ -112,6 +113,8 @@ pip install --user ivcap-client
 
 # Quick Start
 
+For AI-assisted usage, see the [Agent Guide](../agent.md) (`AGENTS.md` in the repository).
+
 Get a working IVCAP client workflow running in 5 minutes.
 
 ## 1. Install the SDK
@@ -168,10 +171,10 @@ import time
 
 while not job.finished:
     time.sleep(5)
-    job.refresh()
 
 print("Status:", job.status())
-print("Result:", job.result)
+if job.succeeded:
+    print("Result:", job.result)
 ```
 
 ## 6. Upload and Use an Artifact
@@ -209,6 +212,8 @@ ivcap.add_aspect(
 - **[Running Jobs](../guides/jobs.md)** — Timeout strategies, async patterns, batch monitoring
 - **[Working with Artifacts](../guides/artifacts.md)** — Upload, download, streams, deduplication
 - **[The Datafabric & Aspects](../guides/aspects.md)** — Full metadata API
+- **[Datasets](../guides/datasets.md)** — Load and resolve dataset aspects
+- **[Collections](../guides/collections.md)** — Manage groups of URNs
 - **[API Reference](../api/overview.md)** — Complete class documentation
 - **[Examples](../examples/overview.md)** — Ready-to-run scripts
 
@@ -372,22 +377,9 @@ This guide covers how to find, inspect, and understand the IVCAP services availa
 
 ## Overview
 
-A **Service** is a registered, executable analytic capability. When you call
-`ivcap.get_service(...)`, you are reading a `urn:ivcap:schema.service.2` aspect from
-the Datafabric. Every service has a URN identifier, a name, a description, and a set
-of typed parameters.
-
-Services support multiple **execution models**, selected by the service author:
-
-| Execution model | How it runs |
-|---|---|
-| **Lambda** | Long-running K8s Deployment, low-latency sequential HTTP jobs |
-| **Batch** | Fresh K8s Job container per invocation, CPU/memory-intensive tasks |
-| **Nextflow** | Nextflow pipeline on K8s, multi-step scientific workflows |
-| **Argo** | Argo Workflow, DAG-style complex pipelines |
-
-As a client you **do not** need to know the execution model — `service.request_job()` is
-the same for all of them.
+A **Service** is a registered analytic capability with a URN, name,
+description and typed input parameters. Once found, use `service.request_job()`
+to run it; the call is the same regardless of how the platform executes it.
 
 ## Listing All Services
 
@@ -400,8 +392,11 @@ for i, service in enumerate(ivcap.list_services(limit=50)):
     print(f"{i}: {service}")
 ```
 
-`list_services()` returns a **lazy iterator** — pages are fetched from the server
-automatically as you iterate through them.
+`list_services()` fetches the first page when called, then follows the API's
+`next` links as you iterate. `limit=50` caps the *total* yielded at 50; use
+`limit=None` to traverse all available pages (in requests of up to 50 items).
+If the listing changes during traversal, compare service IDs rather than assuming
+the result is a fixed snapshot.
 
 ### Filtering and Ordering
 
@@ -419,7 +414,7 @@ for service in ivcap.list_services(order_by="name", order_desc=False, limit=20):
 
 | Argument | Type | Description |
 |---|---|---|
-| `limit` | `int` | Max items per page (default 10) |
+| `limit` | `int \| None` | Maximum total services yielded (default 10); `None` for all pages |
 | `filter` | `str` | OData-style filter, e.g. `"name~='hello%'"` |
 | `order_by` | `str` | Field to sort by (e.g. `"name"`, `"created_at"`) |
 | `order_desc` | `bool` | Sort descending (default `False`) |
@@ -506,7 +501,7 @@ job = service.request_job(req)
 ### List all services with their parameters
 
 ```python
-for service in ivcap.list_services(limit=100):
+for service in ivcap.list_services(limit=None):
     print(f"\n=== {service.name} ({service.id}) ===")
     for name, param in service.parameters.items():
         optional = " [optional]" if param.is_optional else ""
@@ -590,7 +585,7 @@ completes or the timeout elapses:
 # Block up to 120 seconds server-side
 job = svc.request_job(req, timeout=120)
 
-# Block indefinitely
+# None sends a zero timeout header, just like the default
 job = svc.request_job(req, timeout=None)
 ```
 
@@ -614,10 +609,10 @@ from ivcap_client import JobStatus
 
 while not job.finished:
     time.sleep(5)
-    job.refresh()             # pull latest state from server
 
 print(job.status())           # JobStatus.SUCCEEDED / .FAILED / .ERROR
-print(job.result)             # parsed response body
+if job.succeeded:
+    print(job.result)         # parsed response body
 ```
 
 `job.finished` is `True` when status is `SUCCEEDED`, `FAILED`, or `ERROR`.
@@ -640,7 +635,7 @@ if job.status() == JobStatus.SUCCEEDED:
 |---|---|
 | `job.id` | URN of the job |
 | `job.status()` | Current `JobStatus` (re-fetched from server) |
-| `job.finished` | `True` if SUCCEEDED, FAILED, or ERROR |
+| `job.finished` | `True` if SUCCEEDED, FAILED, or ERROR; refreshes while running |
 | `job.succeeded` | `True` only if SUCCEEDED |
 | `job.result` | Result payload (fetched on demand) |
 | `job.refresh()` | Pull latest state from the server |
@@ -681,7 +676,6 @@ from ivcap_client import JobStatus
 
 while not job.finished:
     time.sleep(5)
-    job.refresh()
 
 if job.status() == JobStatus.SUCCEEDED:
     print("Done:", job.result)
@@ -1090,7 +1084,7 @@ Decision logic (in order):
 | `IVCAP_URL` or `IVCAP_BASE_URL` env var is set | Platform `IVCAP` instance |
 | `url` arg is provided | Platform `IVCAP` instance |
 | `token` arg is provided (no URL) | `ValueError` — signals misconfiguration |
-| None of the above | `LocalIVCAP` using `IVCAP_LOCAL_DIR` (default: `ivcap-artifacts`) |
+| None of the above | `LocalIVCAP` using `IVCAP_LOCAL_DIR` (default: `ivcap_local`) |
 
 ### Platform mode
 
@@ -1118,7 +1112,7 @@ from ivcap_client import IVCAP
 ivcap = IVCAP.local(base_dir="./my-artifacts")
 artifact = ivcap.upload_artifact(name="result.csv", file_path="/tmp/result.csv")
 print(artifact.id)
-# urn:file:///abs/path/to/my-artifacts/result.csv
+# urn:file:///abs/path/to/my-artifacts/artifacts/result.csv
 ```
 
 You can also construct `LocalIVCAP` directly:
@@ -1129,7 +1123,7 @@ from ivcap_client import LocalIVCAP
 ivcap = LocalIVCAP(base_dir="./my-artifacts")
 ```
 
-The `base_dir` defaults to `ivcap-artifacts` and can be set via the
+The `base_dir` defaults to `ivcap_local` and can be set via the
 `IVCAP_LOCAL_DIR` environment variable.
 
 #### What `LocalIVCAP` supports
@@ -1172,7 +1166,7 @@ assert isinstance(retrieved, LocalAspect)
 
 `LocalIVCAP` does **not** implement `list_artifacts`, `list_services`,
 `list_orders`, `search`, or other methods that require a live platform
-connection.  See the [Local Mode guide](local-mode.md#what-localIVCAP-supports)
+connection.  See the [Local Mode guide](local-mode.md#what-localivcap-supports)
 for the full capability table.
 
 #### Local-file artifact URNs
@@ -1194,7 +1188,7 @@ the source file extension if one can be inferred:
 ```python
 artifact = ivcap.upload_artifact(file_path="/tmp/model.pkl")
 print(artifact.id)
-# urn:file:///abs/path/to/ivcap-artifacts/3f4a...UUID....pkl
+# urn:file:///abs/path/to/ivcap_local/artifacts/3f4a...UUID....pkl
 ```
 
 ## Common Patterns
@@ -1217,9 +1211,10 @@ job = service.request_job(io.StringIO(json.dumps({"image": artifact.id, "thresho
 # Wait for result
 while not job.finished:
     time.sleep(5)
-    job.refresh()
 
 # Download output artifact to a temp file (auto-deleted on exit)
+if not job.succeeded:
+    raise RuntimeError(f"Job ended with {job.status()}")
 output = ivcap.get_artifact(job.result["output_artifact"])
 with output.as_local_file() as path:
     print(f"Result saved at: {path}")
@@ -1257,19 +1252,10 @@ MIME type, a provenance record — is stored as an **Aspect**.
 
 An **Aspect** is a typed, time-bounded assertion attached to any entity URN:
 
-```
-Aspect {
-  id        : urn:ivcap:aspect:<uuid>   # unique aspect record identifier
-  entity    : URN                        # the entity this aspect describes
-  schema    : URN                        # defines the shape/meaning of content
-  content   : JSON                       # the actual information payload
-  asserter  : urn:ivcap:user:<uuid>      # who asserted this information
-  policy    : urn:ivcap:policy:<name>    # who can read/retract this aspect
-  validFrom : timestamp                  # when this assertion became valid
-  validTo   : timestamp | null           # null = "still valid"
-  replaces  : urn:ivcap:aspect:<uuid>    # the prior version (for updates)
-}
-```
+The **aspect ID** (`urn:ivcap:aspect:<uuid>`) identifies the record; `entity`
+identifies what it describes. `schema` identifies the content type, and
+`content` contains the JSON data. Use `get_aspect(aspect_id)` to retrieve a
+specific record or `list_aspects(entity=..., schema=...)` to search for records.
 
 **Key rules:**
 
@@ -1287,6 +1273,7 @@ Aspect {
 | `urn:ivcap:schema.job.2` | Job state and metadata |
 | `urn:ivcap:schema.job-result.1` | Link from a job to its result artifact |
 | `urn:ivcap:schema.artifact.1` | Artifact MIME type, size, storage location |
+| `urn:ivcap:schema:dataset.1` | Dataset entries; use `ivcap.get_dataset(aspect_id)` to validate |
 | `urn:sd-core:schema.ai-tool.1` | Service's Pydantic/JSON input schema |
 
 ## Adding an Aspect
@@ -1439,588 +1426,312 @@ ivcap.add_aspect(
 
 ## Collections
 
-# Collections — Implementation Guide
+# Collections
 
-> **Audience:** SDK implementors porting the IVCAP collection/item feature to a different language.
-> This document describes the semantics, REST calls, and behavioural contracts that the Python SDK implements.
+A **Collection** is a named group of entity URNs, such as artifacts. Use it
+when you want membership management rather than the ordered, labeled entries
+of a [DatasetAspect](datasets.md). `DatasetCollection` is a client-side wrapper
+for dataset entries; it does not manage Datafabric collection membership.
 
----
+Collections require a platform connection; `LocalIVCAP` does not implement
+the collection API.
 
-## 1. Concept Overview
+## Create and manage a collection
 
-A **collection** is a named, described grouping of entities (typically artifact URNs, but any valid IVCAP URN is accepted).
+```python
+from ivcap_client import IVCAP
+import uuid
 
-Collections are **not** a first-class REST resource.  There is **no** dedicated `/collections` endpoint.
-Instead, the feature is implemented entirely on top of the **DataFabric aspect store** (`/1/aspects`).
-Two well-known schemas govern the feature:
+ivcap = IVCAP()  # configure IVCAP_URL and IVCAP_JWT first
+urn = f"urn:ivcap:collection:{uuid.uuid4()}"  # save this URN for later use
+collection = ivcap.create_collection(
+    urn, name="Ocean survey", description="Samples from the voyage"
+)
 
-| Schema URN | Purpose |
-|---|---|
-| `urn:ivcap:schema:collection.1` | Collection **definition** (name + optional description) |
-| `urn:ivcap:schema:collection-item.1` | Membership **record** — one aspect per item |
+item_urn = "urn:ivcap:artifact:<uuid>"
+added = collection.add_item(item_urn)  # None when already a member
+for item in collection.items(limit=None):
+    print(item.item)
 
-Both schema types are attached to the **same entity URN** — the URN the client chose to identify the collection (e.g. `urn:ivcap:collection:<uuid>`).
-
-```mermaid
-flowchart LR
-    C["Collection entity URN\nurn:ivcap:collection:&lt;uuid&gt;"]
-    D["collection.1 aspect\n{ name, description }"]
-    I1["collection-item.1 aspect\n{ collection, item: URN-A }"]
-    I2["collection-item.1 aspect\n{ collection, item: URN-B }"]
-    C -->|entity| D
-    C -->|entity| I1
-    C -->|entity| I2
+removed = collection.remove_item(item_urn)  # False when not a member
 ```
 
-### DataFabric semantics
+Creating a collection with an existing URN updates its definition without
+removing members. `add_item` checks existing membership before adding it.
+You can use equivalent client methods `ivcap.add_to_collection(urn, item_urn)`
+and `ivcap.remove_from_collection(urn, item_urn)`.
 
-The aspect store is **append-only with temporal versioning**:
+## Find collections and members
 
-- `POST /1/aspects` — create a **new** aspect record (multiple records with the same `entity+schema` are allowed — used for membership records).
-- `PUT /1/aspects` — **replace** the most-recent active aspect for a given `entity+schema` pair (used to update the collection definition).
-- `DELETE /1/aspects/<id>` — **retract** a specific aspect record (marks it inactive; the record is never deleted).
-- `GET /1/aspects` — list aspects, filterable by `entity`, `schema`, `content-path` (JSONPath), `at-time`, `limit`, `page`.
+```python
+collection = ivcap.get_collection(urn)
+for collection in ivcap.list_collections(limit=None):
+    print(collection.urn, collection.name)
+```
 
----
+Use `name_filter='== "Ocean survey"'` with `list_collections` to filter names.
+Use `at_time=<timezone-aware datetime>` with `get_collection` or
+`list_collections` to read a historical snapshot. `limit=None` traverses all
+pages; a numeric limit caps the total results.
 
-## 2. Data Models
+## Retract a collection
 
-### 2.1 Collection definition aspect body
+```python
+count = ivcap.retract_collection(urn)
+print(f"Retracted {count} aspect records")
+```
 
-Stored as the body of a `urn:ivcap:schema:collection.1` aspect attached to the collection entity URN.
+This retracts the definition and membership aspects; it does **not** delete the
+artifacts or other entities in the collection. The returned count includes the
+definition aspect. See the [Collection API reference](../api/collection.md) for
+method signatures and [Aspects](aspects.md) for metadata operations.
 
-```json
-{
-  "$schema": "urn:ivcap:schema:collection.1",
-  "$entity": "urn:ivcap:collection:<uuid>",
-  "name": "Ocean CTD Survey",
-  "description": "CTD casts from voyage V2025-03"
+
+## Dataset Aspects & Loaders
+
+# Dataset aspects and loaders
+
+A **dataset aspect** describes a group of entries using the generic schema URN
+`urn:ivcap:schema:dataset.1`. An entry has a stable `label` and, once resolved,
+**exactly one** of `artifact_urn` or `aspect_urn`. Optional fields include
+`role`, `type`, `dataset_path`, `content_type`, `original_source`, and metadata.
+`DatasetAspect`, `DatasetEntry`, `OriginalSource`, `DatasetCollection`, and the
+loader APIs are provided by `ivcap-client` without `ivcap-service` or
+`ivcap-genomics`.
+
+For AI-assisted workflows, see the [Agent Guide](../agent.md), which includes
+the same dataset APIs and the rest of the public client surface.
+
+This is **not** the DataFabric [Collection](collections.md) feature:
+`DatasetCollection` is a client-side wrapper around one dataset aspect, while
+`Collection` manages membership aspects attached to a collection entity.
+
+## Read a resolved dataset
+
+If a dataset aspect is already stored, load it by its **aspect URN** (not the
+entity URN) in either platform or local mode:
+
+```python
+from ivcap_client import IVCAP, DatasetCollection
+
+ivcap = IVCAP()  # or IVCAP.local(base_dir="/tmp/my-ivcap-local")
+dataset = ivcap.get_dataset("urn:ivcap:aspect:<uuid>")
+collection = DatasetCollection(dataset, ivcap)
+print(collection.list_labels())
+```
+
+`get_dataset` reads the aspect record, requires its schema to be
+`urn:ivcap:schema:dataset.1`, and validates its content as a `DatasetAspect`.
+It raises `ResourceNotFound` if the aspect is missing, `ValueError` for a
+non-aspect URN or wrong record schema, and Pydantic `ValidationError` for
+invalid content. It does **not** download, upload, or materialize entries;
+`DatasetCollection.materialize(label)` is an explicit separate step. Loading
+by entity URN is not supported because an entity can have multiple aspects.
+
+For an in-memory resolved payload, validate it directly:
+
+```python
+from ivcap_client import DatasetAspect, DatasetCollection, IVCAP
+
+ivcap = IVCAP.local(base_dir="/tmp/my-ivcap-local")
+payload = {
+    "$schema": "urn:ivcap:schema:dataset.1",
+    "label": "my-files",
+    "entries": [
+        {"label": "readme", "artifact_urn": "urn:file:///tmp/readme.txt", "role": "documentation"}
+    ],
 }
+dataset = DatasetAspect.model_validate(payload)
+collection = DatasetCollection(dataset, ivcap, scratch_dir="/tmp/my-scratch")
+print(collection.list_labels())
+print(collection.list_by_role("documentation"))
+path = collection.materialize("readme")  # the file must exist
 ```
 
-| Field | Type | Required | Notes |
-|---|---|---|---|
-| `$schema` | string (URN) | yes | Always `urn:ivcap:schema:collection.1` |
-| `$entity` | string (URN) | yes | The collection entity URN |
-| `name` | string | yes | Human-readable name |
-| `description` | string | no | Optional free-text description |
+Use `get_entry(label)`, `list_by_type(type_name)`, `list_variants(key)` (label,
+then role, then type), or `grouped_variants()` to inspect entries.
+`get_artifact(label)` and `get_aspect(label)` retrieve the corresponding
+resource. `materialize(label)` returns a local `Path` for an artifact-backed
+entry; it cannot materialize an aspect-only entry.
 
-### 2.2 Collection-item membership aspect body
+If `DATASET_DIR` names an existing directory and an entry has a `dataset_path`,
+`materialize` prefers that mounted file. It ignores paths escaping the mount
+and falls back to the artifact. For tar archive fragments such as
+`artifact_urn="urn:ivcap:artifact:...#folder/member.txt"`, it extracts the
+member into scratch; this currently supports tar archives, not arbitrary ZIP
+members. A local directory artifact can also supply a `#member` directly.
+The scratch root comes from `scratch_dir`, then `SCRATCH_DIR`, then an existing
+`/scratch`; without scratch, archive-member extraction requires a local
+directory artifact. `ScratchCache` uses best-effort disk-usage-based eviction.
 
-Stored as the body of a `urn:ivcap:schema:collection-item.1` aspect, also attached to the collection entity URN.
+## Resolve a source-only draft
 
-```json
-{
-  "$schema": "urn:ivcap:schema:collection-item.1",
-  "$entity": "urn:ivcap:collection:<uuid>",
-  "collection": "urn:ivcap:collection:<uuid>",
-  "item": "urn:ivcap:artifact:<item-uuid>"
+A draft may omit `$schema` and contain entries with `original_source` but no
+artifact/aspect URN. **It is not yet a valid `DatasetAspect`.** Pass it to
+`resolve_dataset` to download and upload each source-only entry, then validate
+the completed dataset:
+
+```python
+from pathlib import Path
+from ivcap_client import IVCAP, resolve_dataset
+
+source = Path("/tmp/photo.jpg")  # supply an existing file
+ivcap = IVCAP.local(base_dir="/tmp/my-ivcap-local")
+draft = {
+    "label": "my-photo",
+    "entries": [
+        {"label": "image-1", "original_source": {"source": "local", "url": source.as_uri()}}
+    ],
 }
+dataset = resolve_dataset(draft, ivcap)
+print(dataset.model_dump(by_alias=True)["$schema"])
+print(dataset.entries[0].artifact_urn)
 ```
 
-| Field | Type | Required | Notes |
-|---|---|---|---|
-| `$schema` | string (URN) | yes | Always `urn:ivcap:schema:collection-item.1` |
-| `$entity` | string (URN) | yes | The **collection** entity URN (not the item URN) |
-| `collection` | string (URN) | yes | Same as `$entity` — the collection the item belongs to |
-| `item` | string (URN) | yes | URN of the entity being added as a member |
+The default `DefaultDatasetEntryDownloader` accepts `file://` and HTTP(S)
+source URLs, reports optional byte progress, and uploads artifacts using the
+provided client. `resolve_dataset` leaves already-referenced entries alone;
+it validates all entries after resolving the draft. It can return additional
+derived entries produced by a custom downloader. Resolution **has side
+effects**: it can fetch remote bytes and create artifacts; it does not
+automatically attach a dataset aspect to an entity. To publish one explicitly,
+call `ivcap.add_aspect(entity=..., aspect=dataset.model_dump(by_alias=True))`.
 
-### 2.3 AspectListItemRT — aspect list response item
+`DefaultDatasetEntryDownloader(ivcap, cache_dir=...)` can cache downloaded
+bytes and processed-entry manifests. Without an explicit `cache_dir`, it uses
+`CACHE_DIR` if set; cached results are reused on later calls. This downloader
+cache is distinct from the `SCRATCH_DIR` cache used by `DatasetCollection`.
 
-The `GET /1/aspects` endpoint returns a list of items.  The fields used by the collection feature are:
+## Register a source loader
 
-| Field | Type | Notes |
-|---|---|---|
-| `id` | string (URN) | Aspect record URN — needed for `DELETE /1/aspects/<id>` |
-| `entity` | string (URN) | The entity the aspect is attached to |
-| `schema` | string (URN) | The aspect schema URN |
-| `content` | object | Aspect body (present when `include-content=true`) |
-| `valid_from` | datetime | When this record became active |
-| `valid_to` | datetime \| null | When this record was retracted (`null` = still active) |
+Supply an ordered list of `DatasetLoader` instances for source-specific
+handling. The **first** plugin whose `matches(raw_original_source)` returns
+true wins; if none matches, the generic URL downloader is used.
 
-Pagination is handled via a `links` field on the response.  The `next` link (if present) carries the `page` cursor for the next request.
+```python
+from ivcap_client import DatasetLoader, DefaultDatasetEntryDownloader, resolve_dataset
 
----
-
-## 3. API Operations
-
-All calls go to the single aspects endpoint: **`/1/aspects`** (list/create) or **`/1/aspects/<id>`** (read/update/retract).
-
-### 3.1 List aspects
-
-```
-GET /1/aspects
-```
-
-Query parameters used by the collection feature:
-
-| Parameter | Type | Description |
-|---|---|---|
-| `entity` | string | Filter by entity URN |
-| `schema` | string | Filter by schema URN (exact match or prefix with `%`) |
-| `content-path` | string | JSONPath filter expression applied to aspect body |
-| `at-time` | ISO 8601 datetime | Return aspects that were active at this timestamp |
-| `limit` | int | Maximum number of results (default 10) |
-| `page` | string | Opaque pagination cursor |
-| `include-content` | bool | When `true`, include aspect body in each item |
-
-Response (200 OK):
-```json
-{
-  "items": [ /* AspectListItemRT[] */ ],
-  "links": { "next": "<cursor>", "self": "..." }
-}
+loader = DatasetLoader(
+    matches=lambda raw: raw.get("source") == "example-files",
+    prepare_source=lambda raw, role: {
+        **raw,
+        "url": f"file:///tmp/{raw['filename']}",
+    },
+    downloader=lambda ivcap: DefaultDatasetEntryDownloader(ivcap),
+)
+dataset = resolve_dataset(
+    {"entries": [{
+        "label": "example",
+        "original_source": {"source": "example-files", "filename": "photo.jpg"},
+    }]},
+    ivcap,
+    loaders=[loader],
+    progress=lambda label, done, total: print(label, done, total),
+)
 ```
 
-### 3.2 Create aspect (POST)
+`prepare_source` is optional; it runs before `OriginalSource` validation and
+receives the raw source dictionary and the entry role. The downloader factory
+receives the IVCAP client and returns an object with
+`download(entry, logging=None, progress=None) -> list[DatasetEntry]`.
+Pass `logging=<logging.Logger>` to `resolve_dataset` to forward a logger to
+downloaders. A domain package can implement the loader without adding a
+domain-specific dependency to `ivcap-client`: for instance, genomics supplies
+an NCBI loader that expands accessions to URLs and uses NCBI role handlers.
 
-```
-POST /1/aspects
-```
+For a ready-to-run local import, see the [photo dataset example](../examples/datasets.md).
 
-Headers: `Content-Type: application/json`
+## Schema validation
 
-Query parameters:
-- `entity` — entity URN
-- `schema` — schema URN
-- `policy` — (optional) access policy URN
+`DatasetAspect` uses `@with_schema("urn:ivcap:schema:dataset.1", aspect_refs=False)`.
+The model supplies `$schema` when it is absent and rejects a different URN.
+The `aspect_refs=False` option ensures that an entry's `aspect_urn` is kept
+as a reference even when a Pydantic resolver context is supplied. See
+[Schema-tagged models](schema-models.md) for the decorator and resolver API.
 
-Body: the aspect object (must include `$schema` and `$entity`).
+## Schema-Tagged Models
 
-Response: 201 Created with `AspectIDRT`:
-```json
-{ "id": "urn:ivcap:aspect:<uuid>" }
-```
+# Schema-tagged Pydantic models and aspect references
 
-### 3.3 Update aspect (PUT)
+`ivcap_client.with_schema` tags a Pydantic model with a fixed IVCAP aspect
+schema URN. It does not require `ivcap-service`.
 
-```
-PUT /1/aspects
-```
+```python
+from pydantic import BaseModel, Field
+from ivcap_client import with_schema
 
-Same headers, query parameters, and body shape as POST.
-Semantics: retracts the currently active aspect for this `entity+schema` pair and creates a new one atomically.
+@with_schema("urn:example:schema:measurement.1")
+class Measurement(BaseModel):
+    depth: int = Field(gt=0)
 
-Response: 200 OK with `AspectIDRT`.
-
-### 3.4 Retract aspect (DELETE)
-
-```
-DELETE /1/aspects/<aspect-id>
-```
-
-Response: 204 No Content on success.
-
----
-
-## 4. Operation Specifications
-
-The following pseudo-code describes each operation in language-agnostic terms.
-
-### 4.1 `create_collection(urn, name, description?, policy?)`
-
-Create or idempotently update a collection definition.
-
-**Why check first?**
-Some IVCAP deployments reject a bare `PUT` for an entity that has no existing aspects ("not authorised for method 'add'").  The check-then-create/update pattern avoids this.
-
-```
-function create_collection(urn, name, description, policy):
-    validate: urn must be non-empty
-    validate: name must be non-empty
-
-    # Step 1 — check whether a definition already exists
-    response = GET /1/aspects
-        entity        = urn
-        schema        = "urn:ivcap:schema:collection.1"
-        include-content = false
-        limit         = 1
-
-    if response.items is non-empty:
-        is_update = true   # entity already has a definition → PUT
-    else:
-        is_update = false  # brand-new collection → POST
-
-    # Step 2 — create or update the definition
-    body = {
-        "$schema": "urn:ivcap:schema:collection.1",
-        "$entity": urn,
-        "name": name
-    }
-    if description is provided:
-        body["description"] = description
-
-    if is_update:
-        PUT /1/aspects?entity=urn&schema=urn:ivcap:schema:collection.1[&policy=...]  body=body
-    else:
-        POST /1/aspects?entity=urn&schema=urn:ivcap:schema:collection.1[&policy=...] body=body
-
-    return Collection(urn=urn, name=name, description=description)
+measurement = Measurement(depth=12)
+assert measurement.schema_ == "urn:example:schema:measurement.1"
+assert measurement.model_dump()["$schema"] == measurement.schema_
+# A different incoming $schema raises a Pydantic ValidationError.
 ```
 
-### 4.2 `get_collection(urn, at_time?)`
+The decorator adds `schema_` aliased as `$schema`, provides a default when
+omitted, and validates an explicitly supplied value. `model_dump()` and
+`model_dump_json()` serialize by alias by default. The URN is an **identifier**,
+not a URL that an editor can fetch as a JSON Schema.
 
-Fetch a collection definition.
+## Resolve referenced aspect values explicitly
 
-```
-function get_collection(urn, at_time):
-    response = GET /1/aspects
-        entity          = urn
-        schema          = "urn:ivcap:schema:collection.1"
-        include-content = true
-        limit           = 2         # 2 to detect unexpected duplicates
-        [at-time        = at_time]  # omit if not provided
+By default, `with_schema` enables aspect-reference substitution **only when**
+a resolver is supplied in Pydantic's validation context. A reference is an
+aspect URN followed by `#` and a JSON Pointer, e.g.
+`urn:ivcap:aspect:<uuid>#/depth`; `#` alone selects the whole aspect content.
+Resolution happens *before* field validation, so type and range constraints
+are checked against the resolved value. Without a resolver, no aspect is
+fetched and an unresolved reference must satisfy the field's normal type.
 
-    if response.items is empty:
-        raise ResourceNotFound(urn)
+```python
+from ivcap_client import ASPECT_RESOLVER_CONTEXT_KEY, IVCAP, make_aspect_resolver
 
-    item = response.items[0]
-    return Collection(
-        urn         = item.entity,
-        name        = item.content["name"],
-        description = item.content.get("description"),
-        asserter    = item.additional_properties.get("asserter"),
-        valid_from  = item.valid_from,
-        valid_to    = item.valid_to,
-    )
-```
-
-### 4.3 `list_collections(name_filter?, limit?, at_time?)`
-
-Return a paginated iterator over all collection definitions.
-
-```
-function list_collections(name_filter, limit, at_time):
-    content_path = UNSET
-    if name_filter is provided:
-        # name_filter is a JSONPath comparison operator expression,
-        # e.g. '== "Ocean Survey"' or 'starts with "CTD"'
-        content_path = '$.name ? (@ ' + name_filter + ')'
-
-    # Paginate lazily — yield items across pages until limit reached
-    # or no more pages
-    page_cursor = UNSET
-    items_yielded = 0
-
-    while true:
-        response = GET /1/aspects
-            schema          = "urn:ivcap:schema:collection.1"
-            include-content = true
-            limit           = min(limit - items_yielded, page_size)
-            [at-time        = at_time]
-            [content-path   = content_path]
-            [page           = page_cursor]
-
-        for item in response.items:
-            yield Collection from item
-            items_yielded += 1
-            if items_yielded >= limit: return
-
-        if response.links.next is absent: return
-        page_cursor = response.links.next
+ivcap = IVCAP.local(base_dir="/tmp/my-ivcap-local")
+aspect = ivcap.add_aspect(
+    entity="urn:example:measurement:1",
+    aspect={"$schema": "urn:example:schema:depth.1", "depth": 12},
+)
+measurement = Measurement.model_validate(
+    {"depth": f"{aspect.id}#/depth"},
+    context={ASPECT_RESOLVER_CONTEXT_KEY: make_aspect_resolver(ivcap)},
+)
+assert measurement.depth == 12
 ```
 
-**Name filter examples:**
+`make_aspect_resolver` caches each aspect's content for that resolver instance;
+it works with local or remote IVCAP clients. Pointer traversal also works
+inside nested models, dictionaries and lists. Failed lookups or invalid
+pointers raise `ValidationError` during model validation. A **bare** aspect
+URN without `#` is not substituted. Mark fields that intentionally carry
+aspect URNs as `AspectUrn` so they remain references:
 
-| `name_filter` argument | Resulting `content-path` |
-|---|---|
-| `'== "Ocean Survey"'` | `$.name ? (@ == "Ocean Survey")` |
-| `'starts with "CTD"'` | `$.name ? (@ starts with "CTD")` |
-| `'like_regex ".*ocean.*" flag "i"'` | `$.name ? (@ like_regex ".*ocean.*" flag "i")` |
+```python
+from ivcap_client import AspectUrn, with_schema
+from pydantic import BaseModel
 
-### 4.4 `add_item_to_collection(collection_urn, item_urn, policy?)`
-
-Add an item to a collection with automatic deduplication.
-
-```
-function add_item_to_collection(collection_urn, item_urn, policy):
-    validate: collection_urn must be non-empty
-    validate: item_urn must be non-empty
-
-    # Step 1 — dedup check (best-effort)
-    dedup_path = '$.item ? (@ == "' + item_urn + '")'
-    dedup_response = GET /1/aspects
-        entity          = collection_urn
-        schema          = "urn:ivcap:schema:collection-item.1"
-        content-path    = dedup_path
-        include-content = false
-        limit           = 1
-
-    if dedup_response.status == 2xx AND dedup_response.items is non-empty:
-        return null   # already a member — skip silently
-
-    # NOTE: if the dedup check returns 4xx/5xx (e.g. content-path not
-    # supported by this deployment), fall through to POST rather than
-    # raising an error.  A duplicate membership aspect is harmless.
-
-    # Step 2 — create the membership aspect (always POST — never PUT)
-    body = {
-        "$schema": "urn:ivcap:schema:collection-item.1",
-        "$entity": collection_urn,
-        "collection": collection_urn,
-        "item": item_urn,
-    }
-    response = POST /1/aspects
-        entity = collection_urn
-        schema = "urn:ivcap:schema:collection-item.1"
-        [policy = policy]
-        body = body
-
-    return CollectionItem(
-        id         = response.id,
-        collection = collection_urn,
-        item       = item_urn,
-    )
+@with_schema("urn:example:schema:link.1")
+class Link(BaseModel):
+    target: AspectUrn
 ```
 
-### 4.5 `remove_item_from_collection(collection_urn, item_urn)`
+Use `@with_schema("urn:example:schema:link.1", aspect_refs=False)` if *all*
+fields should remain unchanged even when a resolver context is supplied.
+`DatasetAspect` uses this setting because its entries may contain
+`aspect_urn` values that are meant to stay as references. For models that
+need reference resolution but no `$schema` field, use `with_aspect_refs`.
 
-Remove an item from a collection by retracting its membership aspect.
-
-```
-function remove_item_from_collection(collection_urn, item_urn):
-    validate: collection_urn must be non-empty
-    validate: item_urn must be non-empty
-
-    # Step 1 — find the active membership aspect for this item
-    find_path = '$.item ? (@ == "' + item_urn + '")'
-    find_response = GET /1/aspects
-        entity          = collection_urn
-        schema          = "urn:ivcap:schema:collection-item.1"
-        content-path    = find_path
-        include-content = false
-        limit           = 1
-
-    if find_response.items is empty:
-        return false    # not a member — skip silently
-
-    aspect_id = find_response.items[0].id
-
-    # Step 2 — retract the membership aspect
-    DELETE /1/aspects/<aspect_id>
-
-    return true
-```
-
-### 4.6 `list_collection_items(collection_urn, limit?, at_time?)`
-
-Return a paginated iterator over all items belonging to a collection.
-
-```
-function list_collection_items(collection_urn, limit, at_time):
-    # Paginate lazily — same pattern as list_collections
-    page_cursor = UNSET
-    items_yielded = 0
-
-    while true:
-        response = GET /1/aspects
-            entity          = collection_urn
-            schema          = "urn:ivcap:schema:collection-item.1"
-            include-content = true
-            limit           = min(limit - items_yielded, page_size)
-            [at-time        = at_time]
-            [page           = page_cursor]
-
-        for item in response.items:
-            content = item.content or {}
-            yield CollectionItem(
-                id         = item.id,
-                collection = content.get("collection") or item.entity,
-                item       = content["item"],
-                valid_from = item.valid_from,
-                valid_to   = item.valid_to,
-            )
-            items_yielded += 1
-            if items_yielded >= limit: return
-
-        if response.links.next is absent: return
-        page_cursor = response.links.next
-```
-
-### 4.7 `retract_collection(collection_urn)`
-
-Fully retract a collection and all its membership records (two-phase).
-
-```
-function retract_collection(collection_urn):
-    validate: collection_urn must be non-empty
-    retracted = 0
-
-    # Phase 1 — retract all collection-item.1 membership aspects (paginated)
-    page_cursor = UNSET
-    while true:
-        response = GET /1/aspects
-            entity          = collection_urn
-            schema          = "urn:ivcap:schema:collection-item.1"
-            include-content = false
-            limit           = 50
-            [page           = page_cursor]
-
-        for item in response.items:
-            DELETE /1/aspects/<item.id>
-            retracted += 1
-
-        if response.links.next is absent: break
-        page_cursor = response.links.next
-
-    # Phase 2 — retract the collection.1 definition aspect
-    def_response = GET /1/aspects
-        entity          = collection_urn
-        schema          = "urn:ivcap:schema:collection.1"
-        include-content = false
-        limit           = 1
-
-    if def_response.items is empty:
-        raise ResourceNotFound(collection_urn)
-
-    DELETE /1/aspects/<def_response.items[0].id>
-    retracted += 1
-
-    return retracted   # total aspect records retracted
-```
-
----
-
-## 5. Pagination
-
-The aspect list endpoint uses **cursor-based pagination**:
-
-```
-GET /1/aspects?schema=urn:ivcap:schema:collection.1&limit=10
-→ { "items": [...], "links": { "next": "<cursor>", "self": "..." } }
-
-GET /1/aspects?schema=urn:ivcap:schema:collection.1&limit=10&page=<cursor>
-→ next page ...
-```
-
-- The `links` object may be absent or `null` — treat as no further pages.
-- `links.next` is an opaque string cursor; pass it verbatim as the `page` query parameter.
-- When the `next` key is absent or `null`, there are no more pages.
-
----
-
-## 6. Error Handling
-
-| Situation | Recommended behaviour |
-|---|---|
-| `GET /1/aspects` returns empty items for `get_collection` | Raise / return `ResourceNotFound` |
-| `GET /1/aspects` returns empty items for `remove_item_from_collection` | Return `false` (silent no-op) |
-| Dedup check in `add_item_to_collection` returns 4xx/5xx | **Fall through to POST** — do not raise; the duplicate membership aspect is benign |
-| Any other non-2xx response | Raise an appropriate HTTP / server error |
-| `retract_collection` cannot find the definition aspect | Raise `ResourceNotFound` |
-
----
-
-## 7. Complete Operation Call Reference
-
-The table below summarises every HTTP call made by each SDK operation.
-
-```mermaid
-sequenceDiagram
-    participant Client
-    participant API as IVCAP /1/aspects
-
-    Note over Client,API: create_collection
-    Client->>API: GET /1/aspects?entity=COLL&schema=collection.1&limit=1
-    API-->>Client: 200 { items: [] }  (or items with existing def)
-    Client->>API: POST /1/aspects (or PUT) body={name, description}
-    API-->>Client: 201 { id: "urn:ivcap:aspect:..." }
-
-    Note over Client,API: add_item_to_collection
-    Client->>API: GET /1/aspects?entity=COLL&schema=collection-item.1&content-path=$.item?(@ == ITEM)&limit=1
-    API-->>Client: 200 { items: [] }  (not a member)
-    Client->>API: POST /1/aspects body={collection, item}
-    API-->>Client: 201 { id: "urn:ivcap:aspect:..." }
-
-    Note over Client,API: remove_item_from_collection
-    Client->>API: GET /1/aspects?entity=COLL&schema=collection-item.1&content-path=$.item?(@ == ITEM)&limit=1
-    API-->>Client: 200 { items: [{id: "ASPECT_ID", ...}] }
-    Client->>API: DELETE /1/aspects/ASPECT_ID
-    API-->>Client: 204
-
-    Note over Client,API: retract_collection
-    Client->>API: GET /1/aspects?entity=COLL&schema=collection-item.1&limit=50
-    API-->>Client: 200 { items: [...membership aspects...] }
-    loop for each membership aspect
-        Client->>API: DELETE /1/aspects/<item.id>
-        API-->>Client: 204
-    end
-    Client->>API: GET /1/aspects?entity=COLL&schema=collection.1&limit=1
-    API-->>Client: 200 { items: [{id: "DEF_ASPECT_ID"}] }
-    Client->>API: DELETE /1/aspects/DEF_ASPECT_ID
-    API-->>Client: 204
-```
-
----
-
-## 8. Suggested SDK Surface
-
-A minimal SDK implementation should expose the following operations.  Method signatures are language-agnostic.
-
-### 8.1 Client / top-level methods
-
-```
-create_collection(urn, name, description?, policy?) → Collection
-get_collection(urn, at_time?) → Collection
-list_collections(name_filter?, limit?, at_time?) → Iterator<Collection>
-add_to_collection(collection_urn, item_urn, policy?) → CollectionItem | null
-remove_from_collection(collection_urn, item_urn) → bool
-retract_collection(collection_urn) → int
-```
-
-### 8.2 `Collection` object
-
-```
-urn         : string   // collection entity URN (aka id)
-name        : string
-description : string?
-asserter    : string?
-valid_from  : datetime?
-valid_to    : datetime?  // null = still active
-
-add_item(item_urn, policy?) → CollectionItem | null
-remove_item(item_urn) → bool
-items(limit?, at_time?) → Iterator<CollectionItem>
-retract() → int
-refresh() → Collection   // reload from server
-```
-
-### 8.3 `CollectionItem` object
-
-```
-id         : string   // aspect record URN
-collection : string   // collection entity URN
-item       : string   // member entity URN
-valid_from : datetime?
-valid_to   : datetime?
-```
-
----
-
-## 9. Key Invariants (test checklist)
-
-These invariants must hold for a correct implementation:
-
-1. **`create_collection` with a new URN** issues `POST` (not `PUT`).
-2. **`create_collection` with an existing URN** issues `PUT` (not `POST`).
-3. **`add_item_to_collection` duplicate** — when the dedup check finds an existing record, the method returns `null`/`None` and does **not** issue a `POST`.
-4. **`add_item_to_collection` with a failing dedup check (5xx)** — the method falls through to `POST` and does **not** raise.
-5. **`remove_item_from_collection` non-member** — returns `false`; does not call `DELETE`.
-6. **`remove_item_from_collection` member** — calls `DELETE /1/aspects/<id>` with the correct aspect ID and returns `true`.
-7. **`retract_collection`** retracts all membership aspects **before** retracting the definition aspect.
-8. **`get_collection` missing** — raises `ResourceNotFound`.
-9. **`retract_collection` missing definition** — raises `ResourceNotFound`.
-10. **All list operations** correctly advance the pagination cursor and stop when `links.next` is absent.
-11. **Dedup / find JSONPath** — the `content-path` filter must embed the item URN, e.g. `$.item ? (@ == "urn:ivcap:artifact:...")`.
-12. **Dedup / find queries** set `include-content=false` to minimise data transfer.
-
+See [Dataset aspects and loaders](datasets.md) for the dataset use case and
+the [Schema API reference](../api/schema.md) for the callable interfaces.
 
 ## Async Usage
 
 # Async Usage
 
-The IVCAP Client SDK provides `_async` variants of all major operations for use with
-Python's `asyncio`. This is especially useful for running many jobs in parallel.
+The IVCAP Client SDK provides async job submission and monitoring for use with
+Python's `asyncio`. Other client methods such as `list_services()` and
+`get_dataset()` are synchronous; do not call them in a hot event loop.
 
 ## When to Use Async
 
@@ -2032,6 +1743,7 @@ Python's `asyncio`. This is especially useful for running many jobs in parallel.
 
 ```python
 import asyncio
+from ivcap_client import JobStatus
 from ivcap_client.ivcap import IVCAP
 
 async def run():
@@ -2042,27 +1754,24 @@ async def run():
     Model = await svc.request_model_async()
     req = Model(duration_seconds=2)
 
-    # Submit job and wait until finished
+    # request_job_async waits until the job finishes
     job = await svc.request_job_async(req)
-    result = await job.result_async()
-    print(result)
+    if await job.status_async(refresh=False) == JobStatus.SUCCEEDED:
+        print(await job.result_async())
 
 asyncio.run(run())
 ```
 
-## Async Polling Loop
+## Bounding the Wait
 
-When you don't want to block indefinitely, use an async polling loop:
+`request_job_async` already polls until completion. Bound the wait with
+`max_wait_time` (raising `TimeoutError` if it expires):
 
 ```python
 async def run():
     svc = ivcap.get_service("urn:ivcap:service:<uuid>")
     Model = await svc.request_model_async()
-    job = await svc.request_job_async(Model(duration_seconds=5), max_wait_time=None)
-
-    while not await job.finished_async():
-        await asyncio.sleep(5)
-
+    job = await svc.request_job_async(Model(duration_seconds=5), max_wait_time=120)
     status = await job.status_async(refresh=False)
     print(status)
 ```
@@ -2073,12 +1782,14 @@ Use `asyncio.gather()` to submit and wait for multiple jobs concurrently:
 
 ```python
 import asyncio
+from ivcap_client import JobStatus
 from ivcap_client.ivcap import IVCAP
 
 async def run_job(svc, req):
     job = await svc.request_job_async(req)
-    result = await job.result_async()
-    return result
+    if await job.status_async(refresh=False) != JobStatus.SUCCEEDED:
+        raise RuntimeError(f"Job {job.id} did not succeed")
+    return await job.result_async()
 
 async def run_all():
     ivcap = IVCAP()
@@ -2141,18 +1852,17 @@ This guide covers all exception types raised by the IVCAP Client SDK and how to 
 ## Exception Hierarchy
 
 The IVCAP SDK uses a mixed exception hierarchy. HTTP/API errors inherit from
-`IvcapError`, while the remaining exceptions inherit from the built-in `Exception`:
+`IvcapError`, while some lookup and validation exceptions inherit directly
+from the built-in `Exception`:
 
-```
-Exception
-├── IvcapError
-│   └── IvcapApiError      # HTTP error from the platform API
-│       ├── NotAuthorizedException   # 401/403
-│       └── HttpException            # backward-compat alias for IvcapApiError
-├── ResourceNotFound       # 404 (service or artifact not found)
-├── AmbiguousRequest       # get_service_by_name matched multiple services
-└── MissingParameterValue  # required parameter missing when creating an aspect
-```
+| Exception | When to catch it |
+|---|---|
+| `IvcapApiError` (`IvcapError`) | Platform HTTP errors; inspect `status_code` |
+| `NotAuthorizedException` (`IvcapApiError`) | HTTP 401/403 |
+| `ResourceNotFound` (`Exception`) | Missing service, local artifact/aspect, or dataset aspect via `get_dataset` |
+| `AmbiguousRequest` (`Exception`) | Service-name lookup matched multiple services |
+| `MissingParameterValue` (`Exception`) | A required aspect argument is missing |
+| `ValueError` / Pydantic `ValidationError` | Wrong dataset schema/URN or invalid dataset content |
 
 !!! warning
     `ResourceNotFound`, `AmbiguousRequest`, and `MissingParameterValue` do **not**
@@ -2163,7 +1873,7 @@ Exception
 
 ```python
 from ivcap_client.exception import (
-    IvcapError,               # base class for all IVCAP exceptions
+    IvcapError,               # base class for IVCAP API exceptions
     IvcapApiError,            # HTTP error from the API (.status_code, .operation)
     NotAuthorizedException,   # HTTP 401/403
     ResourceNotFound,         # service or artifact not found
@@ -2225,7 +1935,6 @@ from ivcap_client import JobStatus
 
 while not job.finished:
     import time; time.sleep(5)
-    job.refresh()
 
 if job.status() == JobStatus.SUCCEEDED:
     print("Done:", job.result)
@@ -2284,6 +1993,8 @@ except Exception as e:
 The IVCAP Client SDK includes an `Agent` wrapper for services that follow an agent
 pattern. Agents are IVCAP services designed to be invoked interactively or as part of
 AI orchestration pipelines.
+
+For coding-assistant instructions across the SDK, see the [Agent Guide](../agent.md).
 
 ## What is an Agent?
 
@@ -2350,8 +2061,7 @@ print(job.result)
 !!! warning "Limited async support"
     `Agent` does not currently expose `request_job_async()` directly.
     To run an agent asynchronously, use `asyncio.to_thread` to call
-    `exec_agent()` in a thread pool, or use the underlying service's
-    async API via `agent._service.request_job_async()`:
+    `exec_agent()` in a thread pool:
 
 ```python
 import asyncio
@@ -2362,14 +2072,9 @@ async def run():
     agent = ivcap.get_agent("urn:ivcap:service:<uuid>")
     Model = await agent.request_model_async()
 
-    # Option A — run the blocking exec_agent in a thread pool
+    # Run the blocking exec_agent in a thread pool
     job = await asyncio.to_thread(agent.exec_agent, Model(param="value"))
     print(job.result)
-
-    # Option B — use the underlying service's async API directly
-    job = await agent._service.request_job_async(Model(param="value"))
-    result = await job.result_async()
-    print(result)
 
 asyncio.run(run())
 ```
@@ -2579,7 +2284,6 @@ print(f"Job ID: {job.id}")
 # Poll
 while not job.finished:
     time.sleep(5)
-    job.refresh()
 
 # Check result
 if job.status() == JobStatus.SUCCEEDED:
@@ -2804,6 +2508,74 @@ print(f"Retracted {total} aspect records")
 - [API Reference: Aspect](aspect.md) — The underlying aspect primitives
 
 
+## Dataset
+
+# Dataset API
+
+The dataset models and loaders live in `ivcap-client` and do not depend on
+`ivcap-service` or `ivcap-genomics`. See the [dataset guide](../guides/datasets.md)
+for draft resolution, side effects, and caching behavior.
+For AI-assisted usage see the [Agent Guide](../agent.md), which documents the
+same dataset workflows.
+
+## Models
+
+::: ivcap_client.dataset_model.DatasetAspect
+
+::: ivcap_client.dataset_model.DatasetEntry
+
+::: ivcap_client.dataset_model.OriginalSource
+
+::: ivcap_client.dataset_model.DatasetEntryDownloader
+
+## Load a stored dataset aspect
+
+`IVCAP.get_dataset(aspect_urn)` returns a validated `DatasetAspect` in both
+platform and local mode. It reads only the aspect record, not its entries.
+See the [dataset guide](../guides/datasets.md) for error behavior and examples.
+
+::: ivcap_client.ivcap.IVCAP.get_dataset
+
+## Resolve a draft and configure loaders
+
+::: ivcap_client.dataset_loader.resolve_dataset
+
+::: ivcap_client.dataset_loader.DatasetLoader
+
+::: ivcap_client.dataset.DefaultDatasetEntryDownloader
+
+## Access resolved entries
+
+::: ivcap_client.dataset.DatasetCollection
+
+::: ivcap_client.dataset_cache.resolve_cache_root
+
+::: ivcap_client.dataset_cache.ScratchCache
+
+The `DatasetCollection` class above is unrelated to the DataFabric
+[Collection](collection.md) membership API.
+
+## Schema & Aspect References
+
+# Schema and aspect-reference API
+
+The schema decorator and resolver helpers are available from `ivcap_client`
+without installing `ivcap-service`. See the
+[schema-tagged model guide](../guides/schema-models.md) for examples.
+
+::: ivcap_client.schema.with_schema
+
+::: ivcap_client.aspect_ref.make_aspect_resolver
+
+::: ivcap_client.aspect_ref.resolve_aspect_refs
+
+::: ivcap_client.aspect_ref.resolve_json_pointer
+
+::: ivcap_client.aspect_ref.with_aspect_refs
+
+`ASPECT_RESOLVER_CONTEXT_KEY` is `"resolve_aspect"`. Use `AspectUrn` for
+fields that hold literal aspect URNs, not values to be resolved.
+
 ## Exceptions
 
 # Exceptions
@@ -2815,34 +2587,32 @@ All exceptions raised by the IVCAP Client SDK. Import them from
 
 ```python
 from ivcap_client.exception import (
-    IvcapError,                       # base class
+    IvcapError,                       # base for API and artifact-size errors
     IvcapApiError,                    # HTTP errors (.status_code, .operation)
     NotAuthorizedException,           # 401/403
-    ResourceNotFound,                 # 404
+    ResourceNotFound,                 # missing resource in selected lookup methods
     AmbiguousRequest,                 # multiple matches for get_service_by_name
     MissingParameterValue,            # missing required parameter
     ArtifactTooLargeForDataUrlError,  # Artifact.as_data_url() exceeded max_length
 )
 ```
 
-## Hierarchy
+## What to catch
 
-```
-Exception
-├── IvcapError
-│   ├── IvcapApiError
-│   │   ├── NotAuthorizedException
-│   │   └── HttpException            (backward-compat alias)
-│   └── ArtifactTooLargeForDataUrlError
-├── ResourceNotFound
-├── AmbiguousRequest
-└── MissingParameterValue
-```
+| Exception | Typical case |
+|---|---|
+| `IvcapApiError` | Platform HTTP failure; inspect `status_code` |
+| `NotAuthorizedException` | HTTP 401/403 |
+| `ArtifactTooLargeForDataUrlError` | Artifact exceeds `as_data_url(max_length=...)` |
+| `ResourceNotFound` | Missing service, collection or local aspect; `get_dataset` maps a 404 to this |
+| `AmbiguousRequest` | Name lookup matched multiple services |
+| `MissingParameterValue` | Required aspect argument omitted |
+| `ValueError` / Pydantic `ValidationError` | Wrong dataset URN/schema or invalid dataset content |
 
 !!! note
     `ResourceNotFound`, `AmbiguousRequest`, and `MissingParameterValue` inherit
     directly from the built-in `Exception`, **not** from `IvcapError`. Catch
-    `IvcapError` to handle HTTP/API errors only; use individual exception types
+    `IvcapError` to handle HTTP/API and artifact-size errors; use individual exception types
     (or the base `Exception`) when you also need to catch these.
 
 ## Exception Documentation
@@ -2856,24 +2626,39 @@ Exception
 
 # Example: Service Discovery
 
-These examples show how to find and inspect IVCAP services.
+These examples show how to find and inspect IVCAP services. The script also
+compares returned service IDs with service aspect entity URNs to help spot
+duplicate results across pages.
 
 ## List All Services (`list_services.py`)
 
 ```python
-from _common import ivcap, pp
+from _common import ivcap
 
-for i, s in enumerate(ivcap.list_services(limit=50)):
-    print(f"===== {i}")
-    pp.pprint(s)
-    for n, p in s.parameters.items():
-        print(f".. {n}: {p}")
+service_ids = set()
+for i, service in enumerate(ivcap.list_services(limit=None)):
+    service_ids.add(service.id)
+    print(i, service.id, service.name)
+print("Unique service IDs:", len(service_ids))
+
+aspect_ids = set()
+entities = set()
+for i, aspect in enumerate(ivcap.list_aspects(schema="urn:ivcap:schema.service.2", limit=None)):
+    aspect_ids.add(aspect.id)
+    entities.add(aspect.entity)
+    print(i, aspect.id, aspect.entity)
+print("Unique service aspect IDs:", len(aspect_ids))
+print("Unique service entities:", len(entities))
 ```
 
+The repository script also prints total rows, so you can compare them with
+the unique-ID counts. The aspect ID identifies a metadata record; its `entity`
+identifies the service it describes. Several aspects may describe one entity.
+
 **What it demonstrates:**
-- `ivcap.list_services()` returns a lazy iterator
-- Each `Service` object prints its name, URN, and description
-- `service.parameters` is a dict of `{name: ServiceParameter}`
+- The first page is fetched on call; the iterator follows `next` links for more pages.
+- `limit=None` traverses all pages; numeric limits cap total results.
+- Service IDs, aspect IDs and aspect entity URNs identify different things.
 
 **Run it:**
 
@@ -2953,9 +2738,9 @@ async def run():
     job = await svc.request_job_async(passreq)
     pp.pprint(job)
 
-    # Get and print the result
-    r = await job.result_async()
-    pp.pprint(r)
+    # Get and print the result on success
+    if job.succeeded:
+        pp.pprint(await job.result_async())
 
 if __name__ == "__main__":
     import asyncio
@@ -2982,8 +2767,7 @@ print(f"Created job: {job.id}")
 
 while not job.finished:
     time.sleep(5)
-    job.refresh()
-    print(f"Status: {job.status()}")
+    print(f"Status: {job.status(refresh=False)}")
 
 if job.status() == JobStatus.SUCCEEDED:
     pp.pprint(job.result)
@@ -3411,6 +3195,37 @@ print(f"Retracted {total} aspect records")
 - [Examples: Artifacts](artifacts.md) — Uploading data to IVCAP
 
 
+## Datasets
+
+# Dataset import example
+
+The SDK repository includes `examples/photo.json`, a source-only dataset
+**draft**, and `examples/import_dataset.py`. The script calls
+`ivcap_client.resolve_dataset` with a local IVCAP client and prints the
+validated dataset aspect to stdout.
+
+From the **SDK repository root**, with its Poetry environment installed:
+
+```sh
+poetry run python examples/import_dataset.py examples/photo.json \
+  --local-dir /tmp/photo-artifacts > /tmp/photo-resolved.json
+```
+
+!!! warning "This command downloads data and creates a local artifact"
+    The example URL points to `picsum.photos`. It requires network access and
+    writes an image artifact under `/tmp/photo-artifacts`. Without `--local-dir`,
+    it writes to `examples/ivcap_local`. It does **not** publish an aspect
+    to a remote IVCAP deployment.
+
+To run with a local file instead, copy the draft JSON and replace
+`original_source.url` with a `file:///absolute/path/photo.jpg` URI. The output
+has the generic `"$schema": "urn:ivcap:schema:dataset.1"` and an
+`artifact_urn` for the image; the input draft intentionally omits `$schema`.
+
+For the reusable API, custom loaders, and materialization, see the
+[dataset guide](../guides/datasets.md). The repository's
+`examples/README-dataset.md` contains the CLI-specific instructions.
+
 ## Async & Parallel
 
 # Example: Async & Parallel
@@ -3437,8 +3252,8 @@ async def run():
     job = await svc.request_job_async(passreq)
     pp.pprint(job)
 
-    r = await job.result_async()
-    pp.pprint(r)
+    if job.succeeded:
+        pp.pprint(await job.result_async())
 
 if __name__ == "__main__":
     import asyncio
@@ -3447,46 +3262,33 @@ if __name__ == "__main__":
 
 ## Batch Stress Test (`batch_stress_test.py`)
 
-Submit many jobs to a Batch-mode service and track all of them:
+Submit many jobs to a Batch-mode service concurrently and record terminal statuses:
 
 ```python
 import asyncio
 import csv
-from time import time
 from _common import ivcap, create_log_file
 
 NUM_JOBS = 20
-POLL_INTERVAL = 10  # seconds
 
 async def run():
     svc = ivcap.get_service("urn:ivcap:service:<uuid>")
     Model = await svc.request_model_async()
 
-    # Submit all jobs in parallel
+    # Submit and wait for all jobs in parallel
     jobs = await asyncio.gather(*[
         svc.request_job_async(Model(duration_seconds=30))
         for _ in range(NUM_JOBS)
     ])
-    print(f"Submitted {len(jobs)} jobs")
+    print(f"Finished {len(jobs)} jobs")
 
-    # Monitor
+    # Log terminal statuses
     log = create_log_file("batch-stress")
     with open(log, "w", newline="") as f:
         writer = csv.writer(f)
-        start = time()
-        while True:
-            await asyncio.sleep(POLL_INTERVAL)
-            elapsed = int(time() - start)
-            done = 0
-            for j in jobs:
-                await j.refresh_async()
-                writer.writerow([elapsed, j.id, j.status().value])
-                if j.finished:
-                    done += 1
-            f.flush()
-            print(f"[{elapsed}s] Progress: {done}/{len(jobs)}")
-            if done == len(jobs):
-                break
+        for j in jobs:
+            status = await j.status_async(refresh=False)
+            writer.writerow([j.id, status.value])
 
     print("All jobs finished!")
     print(f"Results log: {log}")
@@ -3501,11 +3303,14 @@ The canonical pattern for running N jobs concurrently and collecting all results
 
 ```python
 import asyncio
+from ivcap_client import JobStatus
 from ivcap_client.ivcap import IVCAP
 
 async def run_one(svc, req):
     """Submit one job and return its result."""
     job = await svc.request_job_async(req)
+    if await job.status_async(refresh=False) != JobStatus.SUCCEEDED:
+        raise RuntimeError(f"Job {job.id} did not succeed")
     return await job.result_async()
 
 async def run_all():

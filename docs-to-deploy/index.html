@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -194,7 +194,7 @@
     ivcap-client-sdk-python
     <ul class="md-source__facts">
       <li class="md-source__fact md-source__fact--version">
-        v0.47.27
+        v0.47.31
       </li>
     </ul>
   </div>
@@ -420,7 +420,7 @@
     ivcap-client-sdk-python
     <ul class="md-source__facts">
       <li class="md-source__fact md-source__fact--version">
-        v0.47.27
+        v0.47.31
       </li>
     </ul>
   </div>
@@ -895,6 +895,34 @@
   
   
     <li class="md-nav__item">
+      <a href="guides/local-mode/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Local Mode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="guides/aspects/" class="md-nav__link">
         
   
@@ -931,6 +959,62 @@
     
   
     Collections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="guides/datasets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dataset Aspects & Loaders
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="guides/schema-models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Schema-Tagged Models
   
 
     
@@ -1318,6 +1402,62 @@
   
   
     <li class="md-nav__item">
+      <a href="api/dataset/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dataset
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="api/schema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Schema & Aspect References
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="api/exceptions/" class="md-nav__link">
         
   
@@ -1553,6 +1693,34 @@
     
   
     Collections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="examples/datasets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datasets
   
 
     
@@ -1982,6 +2150,11 @@
 
 
 <h1 id="ivcap-client-sdk-for-python">IVCAP Client SDK for Python<a class="headerlink" href="#ivcap-client-sdk-for-python" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p><strong>Using an AI coding assistant?</strong> Give it the <a href="agent/">Agent Guide</a>,
+which includes the repository's <a href="https://github.com/ivcap-works/ivcap-client-sdk-python/blob/main/AGENTS.md">AGENTS.md</a>.
+This site and the agent guide document the same public client workflows.</p>
+</blockquote>
 <p>Welcome to the <strong>IVCAP Client SDK</strong> — a Python library for <strong>interacting with an
 <a href="https://github.com/reinventingscience/ivcap-core/">IVCAP</a> deployment from the outside</strong> — from your laptop,
 a notebook, a data pipeline, or an AI agent.</p>
@@ -1991,19 +2164,23 @@ a notebook, a data pipeline, or an AI agent.</p>
 <li>✅ <strong>Monitor jobs</strong> — poll status and retrieve results as jobs move through the platform</li>
 <li>✅ <strong>Manage artifacts</strong> — upload data files and download results (images, CSV, NetCDF, …)</li>
 <li>✅ <strong>Work with the Datafabric</strong> — read and write typed metadata (Aspects) attached to any platform entity; query provenance across the emergent knowledge graph</li>
+<li>✅ <strong>Use datasets and collections</strong> — load validated dataset aspects, resolve source-only drafts, access entries, or group entity URNs</li>
+<li>✅ <strong>Tag Pydantic models with schema URNs</strong> — validate <code>$schema</code> and optionally resolve aspect references without installing <code>ivcap-service</code></li>
 <li>✅ <strong>Orchestrate workflows</strong> — chain service calls, fan out parallel jobs, and integrate IVCAP into broader data pipelines or agentic systems</li>
 </ul>
 <blockquote>
 <p><strong>Want to build and deploy your own analytic service on IVCAP?</strong>
-Use the <a href="https://pypi.org/project/ivcap_service/"><strong>ivcap-service-sdk</strong></a> instead.
+Use the <a href="https://pypi.org/project/ivcap_service/"><strong>ivcap-service-sdk</strong></a> as well.
 Packaging your code as an IVCAP service lets it take full advantage of the platform's
 managed compute and storage, and makes it a reusable, discoverable building block
-that other users and agents can invoke through the same API described here.</p>
+that other users and agents can invoke through the same API described here.
+Dataset helpers and schema-tagged Pydantic models work with <code>ivcap-client</code>
+alone; running a service requires the service SDK.</p>
 </blockquote>
 <h2 id="quick-example">Quick Example<a class="headerlink" href="#quick-example" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ivcap_client.ivcap</span><span class="w"> </span><span class="kn">import</span> <span class="n">IVCAP</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Reads IVCAP_URL and IVCAP_JWT from environment variables (or a .env file)</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Reads IVCAP_URL and IVCAP_JWT from environment variables</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">ivcap</span> <span class="o">=</span> <span class="n">IVCAP</span><span class="p">()</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># List available services</span>
@@ -2019,9 +2196,9 @@ that other users and agents can invoke through the same API described here.</p>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="c1"># Wait for the result</span>
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="k">while</span> <span class="ow">not</span> <span class="n">job</span><span class="o">.</span><span class="n">finished</span><span class="p">:</span>
 <a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>    <span class="kn">import</span><span class="w"> </span><span class="nn">time</span><span class="p">;</span> <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>    <span class="n">job</span><span class="o">.</span><span class="n">refresh</span><span class="p">()</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="nb">print</span><span class="p">(</span><span class="n">job</span><span class="o">.</span><span class="n">result</span><span class="p">)</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="k">if</span> <span class="n">job</span><span class="o">.</span><span class="n">succeeded</span><span class="p">:</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">job</span><span class="o">.</span><span class="n">result</span><span class="p">)</span>
 </code></pre></div>
 <h2 id="getting-started">Getting Started<a class="headerlink" href="#getting-started" title="Permanent link">&para;</a></h2>
 <p>New to IVCAP? Start here:</p>
@@ -2068,6 +2245,9 @@ that other users and agents can invoke through the same API described here.</p>
 <li><strong><a href="guides/jobs/">Running Jobs</a></strong> — Submit and monitor job execution</li>
 <li><strong><a href="guides/artifacts/">Working with Artifacts</a></strong> — Upload, download, and manage data</li>
 <li><strong><a href="guides/aspects/">The Datafabric &amp; Aspects</a></strong> — Read and write typed metadata</li>
+<li><strong><a href="guides/datasets/">Dataset Aspects &amp; Loaders</a></strong> — Resolve and materialize dataset entries</li>
+<li><strong><a href="guides/collections/">Collections</a></strong> — Manage named groups of entity URNs</li>
+<li><strong><a href="guides/schema-models/">Schema-Tagged Models</a></strong> — Add <code>$schema</code> to Pydantic models and resolve aspect references</li>
 <li><strong><a href="guides/async-usage/">Async Usage</a></strong> — asyncio patterns and parallel job management</li>
 <li><strong><a href="guides/error-handling/">Error Handling</a></strong> — Exception types and recovery patterns</li>
 <li><strong><a href="guides/agents/">Agent Integration</a></strong> — Build AI agents that use IVCAP services</li>
@@ -2084,7 +2264,7 @@ that other users and agents can invoke through the same API described here.</p>
 <tbody>
 <tr>
 <td><code>list_services.py</code></td>
-<td>List and inspect all available services</td>
+<td>Compare service IDs and service aspect IDs across pages</td>
 </tr>
 <tr>
 <td><code>find_service_by_name.py</code></td>
@@ -2105,6 +2285,10 @@ that other users and agents can invoke through the same API described here.</p>
 <tr>
 <td><code>search_aspect.py</code></td>
 <td>Query the Datafabric for aspects</td>
+</tr>
+<tr>
+<td><code>import_dataset.py</code></td>
+<td>Resolve a source-only draft into local artifacts</td>
 </tr>
 <tr>
 <td><code>batch_stress_test.py</code></td>

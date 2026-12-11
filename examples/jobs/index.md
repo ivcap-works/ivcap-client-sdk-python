@@ -24,9 +24,9 @@ async def run():
     job = await svc.request_job_async(passreq)
     pp.pprint(job)
 
-    # Get and print the result
-    r = await job.result_async()
-    pp.pprint(r)
+    # Get and print the result on success
+    if job.succeeded:
+        pp.pprint(await job.result_async())
 
 if __name__ == "__main__":
     import asyncio
@@ -53,8 +53,7 @@ print(f"Created job: {job.id}")
 
 while not job.finished:
     time.sleep(5)
-    job.refresh()
-    print(f"Status: {job.status()}")
+    print(f"Status: {job.status(refresh=False)}")
 
 if job.status() == JobStatus.SUCCEEDED:
     pp.pprint(job.result)

@@ -5,18 +5,17 @@ This guide covers all exception types raised by the IVCAP Client SDK and how to 
 ## Exception Hierarchy
 
 The IVCAP SDK uses a mixed exception hierarchy. HTTP/API errors inherit from
-`IvcapError`, while the remaining exceptions inherit from the built-in `Exception`:
+`IvcapError`, while some lookup and validation exceptions inherit directly
+from the built-in `Exception`:
 
-```
-Exception
-├── IvcapError
-│   └── IvcapApiError      # HTTP error from the platform API
-│       ├── NotAuthorizedException   # 401/403
-│       └── HttpException            # backward-compat alias for IvcapApiError
-├── ResourceNotFound       # 404 (service or artifact not found)
-├── AmbiguousRequest       # get_service_by_name matched multiple services
-└── MissingParameterValue  # required parameter missing when creating an aspect
-```
+| Exception | When to catch it |
+|---|---|
+| `IvcapApiError` (`IvcapError`) | Platform HTTP errors; inspect `status_code` |
+| `NotAuthorizedException` (`IvcapApiError`) | HTTP 401/403 |
+| `ResourceNotFound` (`Exception`) | Missing service, local artifact/aspect, or dataset aspect via `get_dataset` |
+| `AmbiguousRequest` (`Exception`) | Service-name lookup matched multiple services |
+| `MissingParameterValue` (`Exception`) | A required aspect argument is missing |
+| `ValueError` / Pydantic `ValidationError` | Wrong dataset schema/URN or invalid dataset content |
 
 !!! warning
     `ResourceNotFound`, `AmbiguousRequest`, and `MissingParameterValue` do **not**
@@ -27,7 +26,7 @@ Exception
 
 ```python
 from ivcap_client.exception import (
-    IvcapError,               # base class for all IVCAP exceptions
+    IvcapError,               # base class for IVCAP API exceptions
     IvcapApiError,            # HTTP error from the API (.status_code, .operation)
     NotAuthorizedException,   # HTTP 401/403
     ResourceNotFound,         # service or artifact not found
@@ -89,7 +88,6 @@ from ivcap_client import JobStatus
 
 while not job.finished:
     import time; time.sleep(5)
-    job.refresh()
 
 if job.status() == JobStatus.SUCCEEDED:
     print("Done:", job.result)

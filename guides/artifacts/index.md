@@ -386,7 +386,7 @@ Decision logic (in order):
 | `IVCAP_URL` or `IVCAP_BASE_URL` env var is set | Platform `IVCAP` instance |
 | `url` arg is provided | Platform `IVCAP` instance |
 | `token` arg is provided (no URL) | `ValueError` — signals misconfiguration |
-| None of the above | `LocalIVCAP` using `IVCAP_LOCAL_DIR` (default: `ivcap-artifacts`) |
+| None of the above | `LocalIVCAP` using `IVCAP_LOCAL_DIR` (default: `ivcap_local`) |
 
 ### Platform mode
 
@@ -414,7 +414,7 @@ from ivcap_client import IVCAP
 ivcap = IVCAP.local(base_dir="./my-artifacts")
 artifact = ivcap.upload_artifact(name="result.csv", file_path="/tmp/result.csv")
 print(artifact.id)
-# urn:file:///abs/path/to/my-artifacts/result.csv
+# urn:file:///abs/path/to/my-artifacts/artifacts/result.csv
 ```
 
 You can also construct `LocalIVCAP` directly:
@@ -425,7 +425,7 @@ from ivcap_client import LocalIVCAP
 ivcap = LocalIVCAP(base_dir="./my-artifacts")
 ```
 
-The `base_dir` defaults to `ivcap-artifacts` and can be set via the
+The `base_dir` defaults to `ivcap_local` and can be set via the
 `IVCAP_LOCAL_DIR` environment variable.
 
 #### What `LocalIVCAP` supports
@@ -468,7 +468,7 @@ assert isinstance(retrieved, LocalAspect)
 
 `LocalIVCAP` does **not** implement `list_artifacts`, `list_services`,
 `list_orders`, `search`, or other methods that require a live platform
-connection.  See the [Local Mode guide](local-mode.md#what-localIVCAP-supports)
+connection.  See the [Local Mode guide](local-mode.md#what-localivcap-supports)
 for the full capability table.
 
 #### Local-file artifact URNs
@@ -490,7 +490,7 @@ the source file extension if one can be inferred:
 ```python
 artifact = ivcap.upload_artifact(file_path="/tmp/model.pkl")
 print(artifact.id)
-# urn:file:///abs/path/to/ivcap-artifacts/3f4a...UUID....pkl
+# urn:file:///abs/path/to/ivcap_local/artifacts/3f4a...UUID....pkl
 ```
 
 ## Common Patterns
@@ -513,9 +513,10 @@ job = service.request_job(io.StringIO(json.dumps({"image": artifact.id, "thresho
 # Wait for result
 while not job.finished:
     time.sleep(5)
-    job.refresh()
 
 # Download output artifact to a temp file (auto-deleted on exit)
+if not job.succeeded:
+    raise RuntimeError(f"Job ended with {job.status()}")
 output = ivcap.get_artifact(job.result["output_artifact"])
 with output.as_local_file() as path:
     print(f"Result saved at: {path}")

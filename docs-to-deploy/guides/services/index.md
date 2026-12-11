@@ -4,22 +4,9 @@ This guide covers how to find, inspect, and understand the IVCAP services availa
 
 ## Overview
 
-A **Service** is a registered, executable analytic capability. When you call
-`ivcap.get_service(...)`, you are reading a `urn:ivcap:schema.service.2` aspect from
-the Datafabric. Every service has a URN identifier, a name, a description, and a set
-of typed parameters.
-
-Services support multiple **execution models**, selected by the service author:
-
-| Execution model | How it runs |
-|---|---|
-| **Lambda** | Long-running K8s Deployment, low-latency sequential HTTP jobs |
-| **Batch** | Fresh K8s Job container per invocation, CPU/memory-intensive tasks |
-| **Nextflow** | Nextflow pipeline on K8s, multi-step scientific workflows |
-| **Argo** | Argo Workflow, DAG-style complex pipelines |
-
-As a client you **do not** need to know the execution model — `service.request_job()` is
-the same for all of them.
+A **Service** is a registered analytic capability with a URN, name,
+description and typed input parameters. Once found, use `service.request_job()`
+to run it; the call is the same regardless of how the platform executes it.
 
 ## Listing All Services
 
@@ -32,8 +19,11 @@ for i, service in enumerate(ivcap.list_services(limit=50)):
     print(f"{i}: {service}")
 ```
 
-`list_services()` returns a **lazy iterator** — pages are fetched from the server
-automatically as you iterate through them.
+`list_services()` fetches the first page when called, then follows the API's
+`next` links as you iterate. `limit=50` caps the *total* yielded at 50; use
+`limit=None` to traverse all available pages (in requests of up to 50 items).
+If the listing changes during traversal, compare service IDs rather than assuming
+the result is a fixed snapshot.
 
 ### Filtering and Ordering
 
@@ -51,7 +41,7 @@ for service in ivcap.list_services(order_by="name", order_desc=False, limit=20):
 
 | Argument | Type | Description |
 |---|---|---|
-| `limit` | `int` | Max items per page (default 10) |
+| `limit` | `int \| None` | Maximum total services yielded (default 10); `None` for all pages |
 | `filter` | `str` | OData-style filter, e.g. `"name~='hello%'"` |
 | `order_by` | `str` | Field to sort by (e.g. `"name"`, `"created_at"`) |
 | `order_desc` | `bool` | Sort descending (default `False`) |
@@ -138,7 +128,7 @@ job = service.request_job(req)
 ### List all services with their parameters
 
 ```python
-for service in ivcap.list_services(limit=100):
+for service in ivcap.list_services(limit=None):
     print(f"\n=== {service.name} ({service.id}) ===")
     for name, param in service.parameters.items():
         optional = " [optional]" if param.is_optional else ""

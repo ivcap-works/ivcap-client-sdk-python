@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -196,7 +196,7 @@
     ivcap-client-sdk-python
     <ul class="md-source__facts">
       <li class="md-source__fact md-source__fact--version">
-        v0.47.27
+        v0.47.31
       </li>
     </ul>
   </div>
@@ -422,7 +422,7 @@
     ivcap-client-sdk-python
     <ul class="md-source__facts">
       <li class="md-source__fact md-source__fact--version">
-        v0.47.27
+        v0.47.31
       </li>
     </ul>
   </div>
@@ -773,6 +773,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../guides/local-mode/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Local Mode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../guides/aspects/" class="md-nav__link">
         
   
@@ -809,6 +837,62 @@
     
   
     Collections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/datasets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dataset Aspects & Loaders
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/schema-models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Schema-Tagged Models
   
 
     
@@ -1148,6 +1232,39 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#dataset" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dataset
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#collection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Collection
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#schema-and-aspect-references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Schema and Aspect References
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1367,6 +1484,62 @@
     
   
     Collection
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dataset/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dataset
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../schema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Schema & Aspect References
   
 
     
@@ -1622,6 +1795,34 @@
     
   
     Collections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/datasets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datasets
   
 
     
@@ -2037,6 +2238,39 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#dataset" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dataset
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#collection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Collection
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#schema-and-aspect-references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Schema and Aspect References
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2144,13 +2378,27 @@ Provides upload, download, streaming, and metadata operations.</p>
 <p>Represents a typed metadata assertion attached to any platform entity. The Datafabric
 is built from aspects.</p>
 <p>See: <a href="../aspect/">Aspect</a></p>
+<h3 id="dataset"><a href="../dataset/">Dataset</a><a class="headerlink" href="#dataset" title="Permanent link">&para;</a></h3>
+<p><code>IVCAP.get_dataset(aspect_urn)</code> loads a stored <code>DatasetAspect</code> without fetching
+entries. <code>DatasetAspect</code> and <code>DatasetEntry</code> describe a group of files or aspects.
+<code>resolve_dataset</code> turns source-only drafts into resolved datasets using
+pluggable loaders; <code>DatasetCollection</code> provides client-side entry access.
+This is distinct from the DataFabric <code>Collection</code> membership API.</p>
+<p>See: <a href="../dataset/">Dataset</a></p>
+<h3 id="collection"><a href="../collection/">Collection</a><a class="headerlink" href="#collection" title="Permanent link">&para;</a></h3>
+<p><code>IVCAP.create_collection</code>, <code>get_collection</code>, and <code>list_collections</code> manage
+named groups of entity URNs. See <a href="../collection/">Collection</a>.</p>
+<h3 id="schema-and-aspect-references"><a href="../schema/">Schema and Aspect References</a><a class="headerlink" href="#schema-and-aspect-references" title="Permanent link">&para;</a></h3>
+<p><code>with_schema</code> tags Pydantic models with an IVCAP <code>$schema</code> URN and supports
+optional aspect-reference resolution through validation context.</p>
+<p>See: <a href="../schema/">Schema and Aspect References</a></p>
 <h2 id="error-handling">Error Handling<a class="headerlink" href="#error-handling" title="Permanent link">&para;</a></h2>
 <h3 id="exceptions"><a href="../exceptions/">Exceptions</a><a class="headerlink" href="#exceptions" title="Permanent link">&para;</a></h3>
 <p>All exception classes raised by the SDK, including:
 - <code>IvcapError</code> — base class
 - <code>IvcapApiError</code> — HTTP errors
 - <code>NotAuthorizedException</code> — 401/403
-- <code>ResourceNotFound</code> — 404
+- <code>ResourceNotFound</code> — missing resource in selected lookup methods
 - <code>AmbiguousRequest</code> — multiple matches</p>
 <p>See: <a href="../exceptions/">Exceptions</a></p>
 <h2 id="documentation-style">Documentation Style<a class="headerlink" href="#documentation-style" title="Permanent link">&para;</a></h2>
@@ -2166,10 +2414,11 @@ is built from aspects.</p>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ivcap_client.job</span><span class="w"> </span><span class="kn">import</span> <span class="n">Job</span><span class="p">,</span> <span class="n">JobStatus</span>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ivcap_client.artifact</span><span class="w"> </span><span class="kn">import</span> <span class="n">Artifact</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ivcap_client.aspect</span><span class="w"> </span><span class="kn">import</span> <span class="n">Aspect</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ivcap_client.exception</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="n">IvcapError</span><span class="p">,</span> <span class="n">IvcapApiError</span><span class="p">,</span> <span class="n">ResourceNotFound</span><span class="p">,</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="n">AmbiguousRequest</span><span class="p">,</span> <span class="n">NotAuthorizedException</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="p">)</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ivcap_client</span><span class="w"> </span><span class="kn">import</span> <span class="n">DatasetAspect</span><span class="p">,</span> <span class="n">DatasetCollection</span><span class="p">,</span> <span class="n">DatasetLoader</span><span class="p">,</span> <span class="n">resolve_dataset</span><span class="p">,</span> <span class="n">with_schema</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ivcap_client.exception</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="n">IvcapError</span><span class="p">,</span> <span class="n">IvcapApiError</span><span class="p">,</span> <span class="n">ResourceNotFound</span><span class="p">,</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="n">AmbiguousRequest</span><span class="p">,</span> <span class="n">NotAuthorizedException</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="p">)</span>
 </code></pre></div>
 <p>The <code>ivcap_client.api.*</code>, <code>ivcap_client.client.*</code>, and <code>ivcap_client.models.*</code>
 sub-packages contain auto-generated OpenAPI client code and are considered internal.</p>

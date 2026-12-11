@@ -22,8 +22,8 @@ async def run():
     job = await svc.request_job_async(passreq)
     pp.pprint(job)
 
-    r = await job.result_async()
-    pp.pprint(r)
+    if job.succeeded:
+        pp.pprint(await job.result_async())
 
 if __name__ == "__main__":
     import asyncio
@@ -32,46 +32,33 @@ if __name__ == "__main__":
 
 ## Batch Stress Test (`batch_stress_test.py`)
 
-Submit many jobs to a Batch-mode service and track all of them:
+Submit many jobs to a Batch-mode service concurrently and record terminal statuses:
 
 ```python
 import asyncio
 import csv
-from time import time
 from _common import ivcap, create_log_file
 
 NUM_JOBS = 20
-POLL_INTERVAL = 10  # seconds
 
 async def run():
     svc = ivcap.get_service("urn:ivcap:service:<uuid>")
     Model = await svc.request_model_async()
 
-    # Submit all jobs in parallel
+    # Submit and wait for all jobs in parallel
     jobs = await asyncio.gather(*[
         svc.request_job_async(Model(duration_seconds=30))
         for _ in range(NUM_JOBS)
     ])
-    print(f"Submitted {len(jobs)} jobs")
+    print(f"Finished {len(jobs)} jobs")
 
-    # Monitor
+    # Log terminal statuses
     log = create_log_file("batch-stress")
     with open(log, "w", newline="") as f:
         writer = csv.writer(f)
-        start = time()
-        while True:
-            await asyncio.sleep(POLL_INTERVAL)
-            elapsed = int(time() - start)
-            done = 0
-            for j in jobs:
-                await j.refresh_async()
-                writer.writerow([elapsed, j.id, j.status().value])
-                if j.finished:
-                    done += 1
-            f.flush()
-            print(f"[{elapsed}s] Progress: {done}/{len(jobs)}")
-            if done == len(jobs):
-                break
+        for j in jobs:
+            status = await j.status_async(refresh=False)
+            writer.writerow([j.id, status.value])
 
     print("All jobs finished!")
     print(f"Results log: {log}")
@@ -86,11 +73,14 @@ The canonical pattern for running N jobs concurrently and collecting all results
 
 ```python
 import asyncio
+from ivcap_client import JobStatus
 from ivcap_client.ivcap import IVCAP
 
 async def run_one(svc, req):
     """Submit one job and return its result."""
     job = await svc.request_job_async(req)
+    if await job.status_async(refresh=False) != JobStatus.SUCCEEDED:
+        raise RuntimeError(f"Job {job.id} did not succeed")
     return await job.result_async()
 
 async def run_all():

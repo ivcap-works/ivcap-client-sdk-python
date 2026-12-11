@@ -1,5 +1,9 @@
 # IVCAP Client SDK for Python
 
+> **Using an AI coding assistant?** Give it the [Agent Guide](agent.md),
+> which includes the repository's [AGENTS.md](https://github.com/ivcap-works/ivcap-client-sdk-python/blob/main/AGENTS.md).
+> This site and the agent guide document the same public client workflows.
+
 Welcome to the **IVCAP Client SDK** — a Python library for **interacting with an
 [IVCAP](https://github.com/reinventingscience/ivcap-core/) deployment from the outside** — from your laptop,
 a notebook, a data pipeline, or an AI agent.
@@ -10,7 +14,7 @@ Use it to:
 - ✅ **Monitor jobs** — poll status and retrieve results as jobs move through the platform
 - ✅ **Manage artifacts** — upload data files and download results (images, CSV, NetCDF, …)
 - ✅ **Work with the Datafabric** — read and write typed metadata (Aspects) attached to any platform entity; query provenance across the emergent knowledge graph
-- ✅ **Build dataset aspects** — resolve source-only drafts with pluggable downloaders and access entries with optional scratch caching
+- ✅ **Use datasets and collections** — load validated dataset aspects, resolve source-only drafts, access entries, or group entity URNs
 - ✅ **Tag Pydantic models with schema URNs** — validate `$schema` and optionally resolve aspect references without installing `ivcap-service`
 - ✅ **Orchestrate workflows** — chain service calls, fan out parallel jobs, and integrate IVCAP into broader data pipelines or agentic systems
 
@@ -27,7 +31,7 @@ Use it to:
 ```python
 from ivcap_client.ivcap import IVCAP
 
-# Reads IVCAP_URL and IVCAP_JWT from environment variables (or a .env file)
+# Reads IVCAP_URL and IVCAP_JWT from environment variables
 ivcap = IVCAP()
 
 # List available services
@@ -43,9 +47,9 @@ job = service.request_job(io.StringIO(json.dumps({"msg": "Hello, IVCAP!"})))
 # Wait for the result
 while not job.finished:
     import time; time.sleep(5)
-    job.refresh()
 
-print(job.result)
+if job.succeeded:
+    print(job.result)
 ```
 
 ## Getting Started
@@ -75,6 +79,7 @@ IVCAP is built around five first-class concepts:
 - **[Working with Artifacts](guides/artifacts.md)** — Upload, download, and manage data
 - **[The Datafabric & Aspects](guides/aspects.md)** — Read and write typed metadata
 - **[Dataset Aspects & Loaders](guides/datasets.md)** — Resolve and materialize dataset entries
+- **[Collections](guides/collections.md)** — Manage named groups of entity URNs
 - **[Schema-Tagged Models](guides/schema-models.md)** — Add `$schema` to Pydantic models and resolve aspect references
 - **[Async Usage](guides/async-usage.md)** — asyncio patterns and parallel job management
 - **[Error Handling](guides/error-handling.md)** — Exception types and recovery patterns
@@ -86,7 +91,7 @@ The [`examples/`](https://github.com/ivcap-works/ivcap-client-sdk-python/tree/ma
 
 | Script | What it demonstrates |
 |---|---|
-| `list_services.py` | List and inspect all available services |
+| `list_services.py` | Compare service IDs and service aspect IDs across pages |
 | `find_service_by_name.py` | Look up a service by name |
 | `run_async_job.py` | Async job submission and monitoring |
 | `upload_artifact.py` | Upload a local file as an artifact |

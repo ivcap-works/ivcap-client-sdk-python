@@ -74,8 +74,8 @@ svc = ivcap.get_service_by_name("my-analysis")
 job = svc.request_job(io.StringIO(json.dumps({"input": artifact.id})))
 while not job.finished:
     time.sleep(5)
-    job.refresh()
-print(job.result)
+if job.succeeded:
+    print(job.result)
 ```
 
 **Credentials:** Set these in your environment or a `.env` file:
@@ -159,7 +159,7 @@ ivcap = IVCAP()  # → LocalIVCAP (no URL env vars set)
 # Works exactly like the platform version
 artifact = ivcap.upload_artifact(name="result.csv", file_path="/tmp/result.csv")
 print(artifact.id)
-# urn:file:///abs/path/to/ivcap-artifacts/artifacts/result.csv
+# urn:file:///abs/path/to/ivcap_local/artifacts/result.csv
 
 aspect = ivcap.add_aspect(
     entity=artifact.id,
@@ -171,11 +171,11 @@ print(aspect.id)
 
 ### Local directory layout
 
-All data is stored under `base_dir` (default: `ivcap-artifacts` in the current
+All data is stored under `base_dir` (default: `ivcap_local` in the current
 working directory):
 
 ```
-ivcap-artifacts/
+ivcap_local/
   artifacts/          ← files written by upload_artifact()
     result.csv
     deep/nested/file.nc
@@ -197,7 +197,7 @@ In order of priority (highest first):
    export IVCAP_LOCAL_DIR=./test-output
    python my_service.py
    ```
-3. **Default:** `ivcap-artifacts` (relative to the current working directory)
+3. **Default:** `ivcap_local` (relative to the current working directory)
 
 ### Forcing local mode in tests
 
@@ -232,6 +232,10 @@ def test_my_service(ivcap, tmp_path):
 
 `LocalIVCAP` is a **subclass of `IVCAP`** and covers the operations needed to run and
 test service logic locally:
+
+Aspects written with `add_aspect()` can be read back using `get_aspect(aspect_urn)`;
+`get_dataset(aspect_urn)` validates a stored dataset aspect without downloading
+its entries. See the [dataset guide](datasets.md) for the separate import workflow.
 
 **Artifacts**
 
@@ -332,7 +336,7 @@ calling it:
   shown below. The right implementation (`LocalIVCAP` vs. platform `IVCAP`) is injected
   automatically from environment variables.
 - **`ivcap-service-sdk` worker functions** (`def process_job(req, ctxt: JobContext)`)
-  — as covered in [Mode 2](#mode-2--platform-inside-a-container), use `ctxt.ivcap`
+  — as covered in [Mode 2](#mode-2-platform-inside-a-container), use `ctxt.ivcap`
   instead of calling `IVCAP()` yourself; the SDK already constructs and injects a
   correctly configured handle (platform-connected when deployed, and whatever you
   configure your test `JobContext` fixture to return — typically a `LocalIVCAP` — when
@@ -366,7 +370,7 @@ def run(input_file: str) -> None:
 ```bash
 # No IVCAP_URL set → LocalIVCAP
 python my_script.py input.csv
-# Result artifact: urn:file:///abs/path/to/ivcap-artifacts/artifacts/output.nc
+# Result artifact: urn:file:///abs/path/to/ivcap_local/artifacts/output.nc
 ```
 
 **To run against a live platform (e.g. a standalone orchestration script, not an
@@ -381,7 +385,7 @@ python my_script.py input.csv
 
 > If this logic instead lives inside an `ivcap-service-sdk` `process_job` worker, don't
 > call `IVCAP()` at all — pass/use `ctxt.ivcap` as described in
-> [Mode 2](#mode-2--platform-inside-a-container).
+> [Mode 2](#mode-2-platform-inside-a-container).
 
 ---
 

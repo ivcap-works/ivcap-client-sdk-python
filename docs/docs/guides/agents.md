@@ -4,6 +4,8 @@ The IVCAP Client SDK includes an `Agent` wrapper for services that follow an age
 pattern. Agents are IVCAP services designed to be invoked interactively or as part of
 AI orchestration pipelines.
 
+For coding-assistant instructions across the SDK, see the [Agent Guide](../agent.md).
+
 ## What is an Agent?
 
 An agent is a special kind of IVCAP service that wraps a conversational or
@@ -69,8 +71,7 @@ print(job.result)
 !!! warning "Limited async support"
     `Agent` does not currently expose `request_job_async()` directly.
     To run an agent asynchronously, use `asyncio.to_thread` to call
-    `exec_agent()` in a thread pool, or use the underlying service's
-    async API via `agent._service.request_job_async()`:
+    `exec_agent()` in a thread pool:
 
 ```python
 import asyncio
@@ -81,14 +82,9 @@ async def run():
     agent = ivcap.get_agent("urn:ivcap:service:<uuid>")
     Model = await agent.request_model_async()
 
-    # Option A — run the blocking exec_agent in a thread pool
+    # Run the blocking exec_agent in a thread pool
     job = await asyncio.to_thread(agent.exec_agent, Model(param="value"))
     print(job.result)
-
-    # Option B — use the underlying service's async API directly
-    job = await agent._service.request_job_async(Model(param="value"))
-    result = await job.result_async()
-    print(result)
 
 asyncio.run(run())
 ```

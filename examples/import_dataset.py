@@ -22,11 +22,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--local-dir",
         type=Path,
-        help="Artifact directory (default: <dataset directory>/ivcap-artifacts)",
+        help="Local storage directory (default: <dataset directory>/ivcap_local)",
     )
     args = parser.parse_args(argv)
     payload = json.loads(args.dataset.read_text())
-    local_dir = args.local_dir or args.dataset.parent / "ivcap-artifacts"
+    local_dir = args.local_dir or args.dataset.parent / "ivcap_local"
     ivcap = IVCAP.local(base_dir=local_dir)
     dataset = resolve_dataset(payload, ivcap)
     print(dataset.model_dump_json(by_alias=True, exclude_none=True, indent=2))

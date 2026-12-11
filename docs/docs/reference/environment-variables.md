@@ -34,11 +34,11 @@ Complete reference of all environment variables used by the IVCAP Client SDK.
 ### IVCAP_LOCAL_DIR
 - **Type**: String (filesystem path)
 - **Required**: No
-- **Default**: `ivcap-artifacts`
-- **Description**: Root directory for local artifact storage when running in **local mode**
+- **Default**: `ivcap_local`
+- **Description**: Root directory for local artifact and aspect storage when running in **local mode**
   (i.e. when `IVCAP_URL` / `IVCAP_BASE_URL` are not set and `IVCAP.local()` /
-  `LocalIVCAP` is used).  All artifacts written via `upload_artifact()` are stored
-  under this directory.  The directory is created automatically on first use.
+  `LocalIVCAP` is used). Artifacts and aspects are stored under its `artifacts/`
+  and `aspects/` subdirectories, created on first write.
 - **Example**: `./output/artifacts`
 
 This variable is read by `IVCAP.local()` when no explicit `base_dir` argument is passed:

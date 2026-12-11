@@ -142,6 +142,27 @@ def test_ivcap_auto_detects_local_when_no_url(monkeypatch):
 
     ivcap = IVCAP()
     assert isinstance(ivcap, LocalIVCAP)
+    assert str(ivcap.base_dir) == "ivcap_local"
+
+
+def test_default_local_root_contains_artifacts_and_aspects(monkeypatch, tmp_path):
+    monkeypatch.delenv("IVCAP_URL", raising=False)
+    monkeypatch.delenv("IVCAP_BASE_URL", raising=False)
+    monkeypatch.delenv("IVCAP_LOCAL_DIR", raising=False)
+    monkeypatch.chdir(tmp_path)
+    source = tmp_path / "input.txt"
+    source.write_text("hello")
+
+    ivcap = IVCAP()
+    artifact = ivcap.upload_artifact(name="input.txt", file_path=str(source))
+    aspect = ivcap.add_aspect(
+        entity=artifact.id, aspect={"$schema": "urn:test:schema:tag.1"}
+    )
+
+    assert (tmp_path / "ivcap_local" / "artifacts" / "input.txt").read_text() == "hello"
+    assert (
+        tmp_path / "ivcap_local" / "aspects" / f"{aspect.id.rsplit(':', 1)[-1]}.json"
+    ).exists()
 
 
 def test_ivcap_auto_detect_uses_ivcap_local_dir(monkeypatch, tmp_path):

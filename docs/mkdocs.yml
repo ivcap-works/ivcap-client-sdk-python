@@ -131,6 +131,7 @@ nav:
     - Discovering Services: guides/services.md
     - Running Jobs: guides/jobs.md
     - Working with Artifacts: guides/artifacts.md
+    - Local Mode: guides/local-mode.md
     - The Datafabric & Aspects: guides/aspects.md
     - Collections: guides/collections.md
     - Dataset Aspects & Loaders: guides/datasets.md

@@ -54,12 +54,18 @@ See: [Aspect](aspect.md)
 
 ### [Dataset](dataset.md)
 
-`DatasetAspect` and `DatasetEntry` describe a group of files or aspects.
+`IVCAP.get_dataset(aspect_urn)` loads a stored `DatasetAspect` without fetching
+entries. `DatasetAspect` and `DatasetEntry` describe a group of files or aspects.
 `resolve_dataset` turns source-only drafts into resolved datasets using
 pluggable loaders; `DatasetCollection` provides client-side entry access.
 This is distinct from the DataFabric `Collection` membership API.
 
 See: [Dataset](dataset.md)
+
+### [Collection](collection.md)
+
+`IVCAP.create_collection`, `get_collection`, and `list_collections` manage
+named groups of entity URNs. See [Collection](collection.md).
 
 ### [Schema and Aspect References](schema.md)
 
@@ -76,7 +82,7 @@ All exception classes raised by the SDK, including:
 - `IvcapError` — base class
 - `IvcapApiError` — HTTP errors
 - `NotAuthorizedException` — 401/403
-- `ResourceNotFound` — 404
+- `ResourceNotFound` — missing resource in selected lookup methods
 - `AmbiguousRequest` — multiple matches
 
 See: [Exceptions](exceptions.md)
@@ -99,7 +105,7 @@ from ivcap_client.service import Service
 from ivcap_client.job import Job, JobStatus
 from ivcap_client.artifact import Artifact
 from ivcap_client.aspect import Aspect
-from ivcap_client import DatasetAspect, DatasetLoader, resolve_dataset, with_schema
+from ivcap_client import DatasetAspect, DatasetCollection, DatasetLoader, resolve_dataset, with_schema
 from ivcap_client.exception import (
     IvcapError, IvcapApiError, ResourceNotFound,
     AmbiguousRequest, NotAuthorizedException

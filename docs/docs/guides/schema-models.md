@@ -35,7 +35,7 @@ fetched and an unresolved reference must satisfy the field's normal type.
 ```python
 from ivcap_client import ASPECT_RESOLVER_CONTEXT_KEY, IVCAP, make_aspect_resolver
 
-ivcap = IVCAP.local(base_dir="/tmp/my-ivcap-artifacts")
+ivcap = IVCAP.local(base_dir="/tmp/my-ivcap-local")
 aspect = ivcap.add_aspect(
     entity="urn:example:measurement:1",
     aspect={"$schema": "urn:example:schema:depth.1", "depth": 12},

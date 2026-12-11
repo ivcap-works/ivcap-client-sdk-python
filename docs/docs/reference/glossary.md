@@ -20,6 +20,19 @@ IVCAP's single source of truth for all platform state. An append-only, aspect-or
 provenance-preserving information store. Every job status update, service description,
 artifact metadata record, and provenance link is an aspect in the Datafabric.
 
+## DatasetAspect
+
+A typed description of labeled dataset entries (`urn:ivcap:schema:dataset.1`).
+Load a stored record by **aspect URN** with `ivcap.get_dataset(aspect_urn)`;
+loading does not download entries. See the [dataset guide](../guides/datasets.md).
+
+## DatasetCollection
+
+A client-side wrapper for inspecting and materializing entries in a
+`DatasetAspect`. Distinct from a Datafabric `Collection`, which manages
+membership of entity URNs. See [datasets](../guides/datasets.md) and
+[collections](../guides/collections.md).
+
 ## Dispatcher
 
 The platform component that launches service containers. IVCAP has four dispatchers:

@@ -8,6 +8,9 @@ A **dataset aspect** describes a group of entries using the generic schema URN
 loader APIs are provided by `ivcap-client` without `ivcap-service` or
 `ivcap-genomics`.
 
+For AI-assisted workflows, see the [Agent Guide](../agent.md), which includes
+the same dataset APIs and the rest of the public client surface.
+
 This is **not** the DataFabric [Collection](collections.md) feature:
 `DatasetCollection` is a client-side wrapper around one dataset aspect, while
 `Collection` manages membership aspects attached to a collection entity.
@@ -20,7 +23,7 @@ entity URN) in either platform or local mode:
 ```python
 from ivcap_client import IVCAP, DatasetCollection
 
-ivcap = IVCAP()  # or IVCAP.local(base_dir="/tmp/my-ivcap-artifacts")
+ivcap = IVCAP()  # or IVCAP.local(base_dir="/tmp/my-ivcap-local")
 dataset = ivcap.get_dataset("urn:ivcap:aspect:<uuid>")
 collection = DatasetCollection(dataset, ivcap)
 print(collection.list_labels())
@@ -39,7 +42,7 @@ For an in-memory resolved payload, validate it directly:
 ```python
 from ivcap_client import DatasetAspect, DatasetCollection, IVCAP
 
-ivcap = IVCAP.local(base_dir="/tmp/my-ivcap-artifacts")
+ivcap = IVCAP.local(base_dir="/tmp/my-ivcap-local")
 payload = {
     "$schema": "urn:ivcap:schema:dataset.1",
     "label": "my-files",
@@ -82,7 +85,7 @@ from pathlib import Path
 from ivcap_client import IVCAP, resolve_dataset
 
 source = Path("/tmp/photo.jpg")  # supply an existing file
-ivcap = IVCAP.local(base_dir="/tmp/my-ivcap-artifacts")
+ivcap = IVCAP.local(base_dir="/tmp/my-ivcap-local")
 draft = {
     "label": "my-photo",
     "entries": [

@@ -15,19 +15,10 @@ MIME type, a provenance record — is stored as an **Aspect**.
 
 An **Aspect** is a typed, time-bounded assertion attached to any entity URN:
 
-```
-Aspect {
-  id        : urn:ivcap:aspect:<uuid>   # unique aspect record identifier
-  entity    : URN                        # the entity this aspect describes
-  schema    : URN                        # defines the shape/meaning of content
-  content   : JSON                       # the actual information payload
-  asserter  : urn:ivcap:user:<uuid>      # who asserted this information
-  policy    : urn:ivcap:policy:<name>    # who can read/retract this aspect
-  validFrom : timestamp                  # when this assertion became valid
-  validTo   : timestamp | null           # null = "still valid"
-  replaces  : urn:ivcap:aspect:<uuid>    # the prior version (for updates)
-}
-```
+The **aspect ID** (`urn:ivcap:aspect:<uuid>`) identifies the record; `entity`
+identifies what it describes. `schema` identifies the content type, and
+`content` contains the JSON data. Use `get_aspect(aspect_id)` to retrieve a
+specific record or `list_aspects(entity=..., schema=...)` to search for records.
 
 **Key rules:**
 
@@ -45,6 +36,7 @@ Aspect {
 | `urn:ivcap:schema.job.2` | Job state and metadata |
 | `urn:ivcap:schema.job-result.1` | Link from a job to its result artifact |
 | `urn:ivcap:schema.artifact.1` | Artifact MIME type, size, storage location |
+| `urn:ivcap:schema:dataset.1` | Dataset entries; use `ivcap.get_dataset(aspect_id)` to validate |
 | `urn:sd-core:schema.ai-tool.1` | Service's Pydantic/JSON input schema |
 
 ## Adding an Aspect

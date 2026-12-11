@@ -1,5 +1,8 @@
 # Dataset import example
 
+For agent-assisted SDK usage see [AGENTS.md](../AGENTS.md); for the full user
+workflow see the [dataset guide](../docs/docs/guides/datasets.md).
+
 `photo.json` is an **import draft**, not yet a valid `DatasetAspect`: its image
 has an `original_source` but no artifact URN. The SDK downloader fetches the
 image and uploads it as a *local* IVCAP artifact; only then does the script
@@ -12,13 +15,16 @@ poetry run python examples/import_dataset.py examples/photo.json > /tmp/photo-re
 ```
 
 This command **downloads from `picsum.photos` and writes an artifact** under
-`examples/ivcap-artifacts/` by default. Use `--local-dir /tmp/photo-artifacts`
+`examples/ivcap_local/` by default. Use `--local-dir /tmp/photo-artifacts`
 to put the artifact somewhere else; the emitted JSON goes to stdout. An
 internet connection is required for the supplied image URL. You can instead
 change `original_source.url` to a local `file:///absolute/path/image.jpg` URL.
 The resolved JSON contains the canonical
 `"$schema": "urn:ivcap:schema:dataset.1"` and an `artifact_urn` for the image.
 No aspect is published to a remote deployment by this example.
+To read a previously stored dataset aspect instead, call
+`ivcap.get_dataset(aspect_urn)`; this validates the stored record without
+downloading or uploading entries. A resolved JSON file is not an aspect URN.
 
 To check the resolved JSON without downloading again:
 

@@ -13,9 +13,10 @@ from ivcap_client.ivcap import IVCAP
 # ---------------------------------------------------------------------------
 
 
-def test_local_ivcap_default_base_dir():
+def test_local_ivcap_default_base_dir(monkeypatch):
+    monkeypatch.delenv("IVCAP_LOCAL_DIR", raising=False)
     ivcap = LocalIVCAP()
-    assert str(ivcap.base_dir) == "ivcap-artifacts"
+    assert str(ivcap.base_dir) == "ivcap_local"
 
 
 def test_local_ivcap_custom_base_dir(tmp_path):
@@ -53,7 +54,7 @@ def test_ivcap_local_factory_explicit_overrides_env_var(tmp_path, monkeypatch):
 def test_ivcap_local_factory_default_without_env(monkeypatch):
     monkeypatch.delenv("IVCAP_LOCAL_DIR", raising=False)
     ivcap = IVCAP.local()
-    assert str(ivcap.base_dir) == "ivcap-artifacts"
+    assert str(ivcap.base_dir) == "ivcap_local"
 
 
 # ---------------------------------------------------------------------------

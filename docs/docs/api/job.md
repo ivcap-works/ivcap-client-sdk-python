@@ -16,7 +16,6 @@ print(f"Job ID: {job.id}")
 # Poll
 while not job.finished:
     time.sleep(5)
-    job.refresh()
 
 # Check result
 if job.status() == JobStatus.SUCCEEDED:

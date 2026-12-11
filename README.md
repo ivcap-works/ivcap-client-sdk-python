@@ -1,5 +1,10 @@
 # ivcap-client — Python SDK for IVCAP
 
+> **Using an AI coding assistant?** Start with [AGENTS.md](./AGENTS.md), the
+> agent-facing guide to this SDK. The same guide is available on the
+> [documentation site](https://ivcap-works.github.io/ivcap-client-sdk-python/agent/).
+> For task-oriented help, see the [user guides](./docs/docs/guides/overview.md).
+
 `ivcap-client` is a Python library for **interacting with an
 [IVCAP](https://github.com/reinventingscience/ivcap-core/) (Intelligent Visual
 Computing and Analytics Platform) deployment from the outside** — from your laptop,
@@ -15,6 +20,8 @@ Use it to:
   platform entity; query provenance across the emergent knowledge graph
 - **Orchestrate workflows** — chain service calls, fan out parallel jobs, and integrate
   IVCAP into broader data pipelines or agentic systems
+- **Work with datasets and collections** — load validated dataset aspects, resolve
+  source-only drafts, and manage groups of entity URNs
 
 > **Want to build and deploy your own analytic service on IVCAP?**
 > Use the [**ivcap-service-sdk**](https://pypi.org/project/ivcap_service/) instead.
@@ -30,6 +37,7 @@ Use it to:
 - [Quick Start](#quick-start)
 - [Core Concepts](#core-concepts)
 - [Common Patterns](#common-patterns)
+- [Datasets and Collections](#datasets-and-collections)
 - [Local Mode — Testing Services Without a Platform](#local-mode--testing-services-without-a-platform)
 - [Examples](#examples)
 - [Going Deeper](#going-deeper)
@@ -50,7 +58,7 @@ pip install ivcap-client
 ```python
 from ivcap_client.ivcap import IVCAP
 
-# Reads IVCAP_URL and IVCAP_JWT from environment variables (or a .env file)
+# Reads IVCAP_URL and IVCAP_JWT from environment variables
 ivcap = IVCAP()
 
 # List available services
@@ -66,9 +74,9 @@ job = service.request_job(io.StringIO(json.dumps({"msg": "Hello, IVCAP!"})))
 # Wait for the result
 while not job.finished:
     import time; time.sleep(5)
-    job.refresh()
 
-print(job.result)
+if job.succeeded:
+    print(job.result)
 ```
 
 ### Credentials
@@ -129,9 +137,11 @@ job = service.request_job(io.StringIO(json.dumps({"image": artifact.id, "thresho
 import time
 while not job.finished:
     time.sleep(5)
-    job.refresh()
 
-# Download the output artifact
+# Download the output artifact after checking the job succeeded
+from ivcap_client import JobStatus
+if job.status() != JobStatus.SUCCEEDED:
+    raise RuntimeError(f"Job ended with {job.status()}")
 output = ivcap.get_artifact(job.result["output_artifact"])
 with output.as_local_file() as path:
     print(f"Result saved at: {path}")
@@ -152,10 +162,12 @@ ivcap.add_aspect(
 
 ### Async usage
 
-All major operations have `_async` variants for use with `asyncio`:
+Async job submission and polling are available for use with `asyncio`.
+`request_job_async` waits for completion before returning:
 
 ```python
 import asyncio
+from ivcap_client import JobStatus
 from ivcap_client.ivcap import IVCAP
 
 async def run():
@@ -163,11 +175,38 @@ async def run():
     svc = ivcap.get_service("urn:ivcap:service:<uuid>")
     Model = await svc.request_model_async()
     job = await svc.request_job_async(Model(param="value"))
-    result = await job.result_async()
-    print(result)
+    if await job.status_async(refresh=False) == JobStatus.SUCCEEDED:
+        print(await job.result_async())
 
 asyncio.run(run())
 ```
+
+---
+
+## Datasets and Collections
+
+Load a published dataset by its **aspect URN**, not the entity URN:
+
+```python
+from ivcap_client import DatasetCollection
+
+dataset = ivcap.get_dataset("urn:ivcap:aspect:<uuid>")
+collection = DatasetCollection(dataset, ivcap)
+print(collection.list_labels())
+# Fetch a file only if needed: collection.materialize("entry-label")
+```
+
+`get_dataset` validates schema and content without downloading entries.
+To turn a source-only draft into a dataset, use `resolve_dataset(draft, ivcap)`;
+unlike `get_dataset`, this can download sources and upload artifacts. To publish
+the result, explicitly call
+`ivcap.add_aspect(entity=entity_urn, aspect=dataset.model_dump(by_alias=True))`.
+See the [dataset guide](./docs/docs/guides/datasets.md) and
+[local import example](./examples/README-dataset.md) (the sample source URL requires internet).
+
+For a named group of entity URNs instead, use the distinct Datafabric
+[Collection API](./docs/docs/guides/collections.md): `create_collection`,
+`add_to_collection`, and `list_collections`.
 
 ---
 
@@ -193,7 +232,7 @@ ivcap = IVCAP()   # → LocalIVCAP when no IVCAP_URL is set
 
 artifact = ivcap.upload_artifact(name="result.csv", file_path="/tmp/result.csv")
 print(artifact.id)
-# urn:file:///abs/path/to/ivcap-artifacts/artifacts/result.csv
+# urn:file:///abs/path/to/ivcap_local/artifacts/result.csv
 
 ivcap.add_aspect(
     entity=artifact.id,
@@ -201,7 +240,7 @@ ivcap.add_aspect(
 )
 ```
 
-Artifacts land in `ivcap-artifacts/artifacts/` and aspects in `ivcap-artifacts/aspects/`
+Artifacts land in `ivcap_local/artifacts/` and aspects in `ivcap_local/aspects/`
 (configurable via `IVCAP_LOCAL_DIR` or the `base_dir` argument to `IVCAP.local()`).
 
 For the full picture — mode detection logic, unit-test patterns, and the
@@ -245,7 +284,7 @@ common use cases:
 
 | Script | What it demonstrates |
 |---|---|
-| [`list_services.py`](./examples/list_services.py) | List and inspect all available services |
+| [`list_services.py`](./examples/list_services.py) | Compare service IDs with service-aspect IDs across all pages |
 | [`find_service_by_name.py`](./examples/find_service_by_name.py) | Look up a service by name |
 | [`run_async_job.py`](./examples/run_async_job.py) | Async job submission and monitoring |
 | [`upload_artifact.py`](./examples/upload_artifact.py) | Upload a local file as an artifact |
@@ -257,27 +296,27 @@ common use cases:
 | [`lambda_stress_test.py`](./examples/lambda_stress_test.py) | Stress-test a Lambda-mode service |
 | [`import_dataset.py`](./examples/import_dataset.py) | Resolve a local dataset draft with a source-only image entry ([instructions](./examples/README-dataset.md)) |
 
-Deployment-backed examples read credentials from a `.env` file (or environment
-variables); see [`examples/_common.py`](./examples/_common.py). The dataset
+Deployment-backed examples read credentials from `.dbg-env` in the current
+working directory (or environment variables); see
+[`examples/_common.py`](./examples/_common.py). The dataset
 import example uses `IVCAP.local()` instead and needs no credentials.
 
 ---
 
 ## Going Deeper
 
-**[`AGENTS.md`](./AGENTS.md)** is a comprehensive reference guide — written primarily for
-AI agents, but equally useful for developers who want the full picture. It covers:
+**[`AGENTS.md`](./AGENTS.md)** is the agent-facing usage reference, also useful
+to developers. It covers:
 
 - A detailed explanation of every platform concept (Services, Jobs, Artifacts, Aspects,
   URNs, the Datafabric)
-- The complete end-to-end request lifecycle
-- Full API reference with parameter tables for every operation
+- Dataset and collection workflows alongside core operations
 - Async patterns and parallel job management
 - Error handling and all exception types
 - Environment variable reference
 
-If you want to understand *why* the API works the way it does, or need exhaustive
-parameter documentation, start with `AGENTS.md`.
+For public signatures see the [API reference](./docs/docs/api/overview.md).
+Implementation notes live separately in [DESIGN.md](./DESIGN.md).
 
 ---
 

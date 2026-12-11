@@ -83,7 +83,7 @@ class IVCAP:
     2. ``url`` argument is provided → platform :class:`IVCAP` instance.
     3. ``token`` argument provided without a URL → ``ValueError``.
     4. None of the above → :class:`LocalIVCAP` backed by ``IVCAP_LOCAL_DIR``
-       (default: ``ivcap-artifacts``).
+       (default: ``ivcap_local``).
 
     For the full operating-mode reference see
     :doc:`/guides/local-mode`.
@@ -107,7 +107,7 @@ class IVCAP:
            :class:`IVCAP` instance.
         3. If no URL and no explicit token — the environment is unambiguously
            local.  Return a :class:`LocalIVCAP` backed by ``IVCAP_LOCAL_DIR``
-           (default: ``ivcap-artifacts``).
+           (default: ``ivcap_local``).
         """
         # Explicit token ⇒ platform intent; let __init__ handle validation.
         if token is not None:
@@ -122,9 +122,9 @@ class IVCAP:
             url or os.environ.get("IVCAP_URL") or os.environ.get("IVCAP_BASE_URL")
         )
         if not effective_url:
-            base_dir = os.environ.get("IVCAP_LOCAL_DIR", "ivcap-artifacts")
+            base_dir = os.environ.get("IVCAP_LOCAL_DIR", LocalIVCAP._DEFAULT_BASE_DIR)
             logger.info(
-                "No IVCAP platform URL found — using local artifact storage at %r",
+                "No IVCAP platform URL found — using local storage at %r",
                 base_dir,
             )
             return LocalIVCAP(base_dir=base_dir)
@@ -1004,12 +1004,12 @@ class IVCAP:
 
         1. The ``base_dir`` argument to this method.
         2. The ``IVCAP_LOCAL_DIR`` environment variable.
-        3. The default ``"ivcap-artifacts"``.
+        3. The default ``"ivcap_local"``.
 
         Args:
             base_dir: Root directory for artifact and aspect storage.
                 Created on demand.  Defaults to ``IVCAP_LOCAL_DIR`` env var,
-                or ``"ivcap-artifacts"`` if neither is set.
+                or ``"ivcap_local"`` if neither is set.
 
         Returns:
             LocalIVCAP: A filesystem-backed client with the same
@@ -1017,7 +1017,7 @@ class IVCAP:
             as :class:`IVCAP`.
         """
         if base_dir is None:
-            base_dir = os.environ.get("IVCAP_LOCAL_DIR", "ivcap-artifacts")
+            base_dir = os.environ.get("IVCAP_LOCAL_DIR", LocalIVCAP._DEFAULT_BASE_DIR)
         return LocalIVCAP(base_dir=base_dir)
 
     @property
@@ -1053,13 +1053,13 @@ class LocalIVCAP(IVCAP):
 
         ivcap = IVCAP()  # → LocalIVCAP locally, IVCAP on the platform
         artifact = ivcap.upload_artifact(name="report.txt", file_path="/tmp/report.txt")
-        print(artifact.id)  # urn:file:///abs/path/to/ivcap-artifacts/report.txt
+        print(artifact.id)  # urn:file:///abs/path/to/ivcap_local/artifacts/report.txt
 
-    The root directory for local artifact storage can also be configured via
-    the ``IVCAP_LOCAL_DIR`` environment variable (default: ``ivcap-artifacts``).
+    The root directory for local artifact and aspect storage can be configured via
+    the ``IVCAP_LOCAL_DIR`` environment variable (default: ``ivcap_local``).
     """
 
-    _DEFAULT_BASE_DIR: str = "ivcap-artifacts"
+    _DEFAULT_BASE_DIR: str = "ivcap_local"
 
     def __new__(cls, base_dir: str | Path | None = None, **kwargs):
         # Bypass IVCAP.__new__ which performs URL-based dispatch and would
@@ -1074,7 +1074,7 @@ class LocalIVCAP(IVCAP):
                 stored.  Relative paths are resolved from the current working
                 directory at the time of the first upload.  The directory is
                 created on demand.  Defaults to the ``IVCAP_LOCAL_DIR``
-                environment variable, or ``"ivcap-artifacts"`` if unset.
+                environment variable, or ``"ivcap_local"`` if unset.
         """
         if base_dir is None:
             base_dir = os.environ.get("IVCAP_LOCAL_DIR", self._DEFAULT_BASE_DIR)

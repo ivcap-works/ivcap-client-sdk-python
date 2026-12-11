@@ -1,5 +1,9 @@
 # IVCAP Client SDK — Documentation
 
+For SDK usage, start with the [human documentation](docs/index.md) or the
+[agent guide](../AGENTS.md), also published as [Agent Guide](docs/agent.md).
+Both describe the same public workflows, including datasets and collections.
+
 This directory contains the MkDocs Material documentation site for `ivcap-client`.
 
 No local Python installation is required — everything runs via Docker using the official
@@ -97,6 +101,10 @@ docs/
     │   ├── jobs.md
     │   ├── artifacts.md
     │   ├── aspects.md
+    │   ├── collections.md
+    │   ├── datasets.md
+    │   ├── schema-models.md
+    │   ├── local-mode.md
     │   ├── async-usage.md
     │   ├── error-handling.md
     │   ├── agents.md
@@ -108,6 +116,9 @@ docs/
     │   ├── job.md
     │   ├── artifact.md
     │   ├── aspect.md
+    │   ├── collection.md
+    │   ├── dataset.md
+    │   ├── schema.md
     │   └── exceptions.md
     ├── examples/
     │   ├── overview.md
@@ -115,6 +126,8 @@ docs/
     │   ├── jobs.md
     │   ├── artifacts.md
     │   ├── aspects.md
+    │   ├── collections.md
+    │   ├── datasets.md
     │   └── async-parallel.md
     ├── reference/
     │   ├── environment-variables.md
@@ -174,7 +187,7 @@ After any non-trivial change to the library, run through the checklist below.
 | Pagination behaviour changed | Update `docs/docs/guides/` and `docs/docs/api/` type pages |
 | `IVCAP` constructor or top-level API changed | Update `docs/docs/api/ivcap.md` and `docs/docs/getting-started/quick-start.md` |
 | Package name, entry-point, or export map changed | Update `docs/docs/getting-started/installation.md` and `docs/docs/index.md` |
-| `AGENTS.md` at repo root changed | The `docs/docs/agent.md` page embeds root `AGENTS.md` via `--8<-- "AGENTS.md"` (pymdownx snippets). No other action needed — the docs build picks it up automatically. |
+| `AGENTS.md` at repo root changed | The `docs/docs/agent.md` page embeds root `AGENTS.md` via `--8<-- "AGENTS.md"`. Keep the human guide examples and README aligned with it. |
 
 ### Syncing the API reference pages
 
@@ -202,9 +215,10 @@ docs page (or vice-versa) needs to be reconciled.
 
 ### Keeping runnable examples in sync
 
-Every code example shown in the documentation should also exist as a standalone,
-runnable Python file in the top-level `examples/` directory. The first few lines
-of each example file should follow this header convention:
+Where a documentation example is presented as a standalone script, keep the
+snippet aligned with the corresponding file in the top-level `examples/`
+directory. Self-contained guide snippets need not have their own files. For
+new standalone scripts, prefer this header convention:
 
 ```python
 # examples/<filename>.py

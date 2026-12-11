@@ -1,5 +1,7 @@
 # Quick Start
 
+For AI-assisted usage, see the [Agent Guide](../agent.md) (`AGENTS.md` in the repository).
+
 Get a working IVCAP client workflow running in 5 minutes.
 
 ## 1. Install the SDK
@@ -56,10 +58,10 @@ import time
 
 while not job.finished:
     time.sleep(5)
-    job.refresh()
 
 print("Status:", job.status())
-print("Result:", job.result)
+if job.succeeded:
+    print("Result:", job.result)
 ```
 
 ## 6. Upload and Use an Artifact
@@ -97,6 +99,8 @@ ivcap.add_aspect(
 - **[Running Jobs](../guides/jobs.md)** — Timeout strategies, async patterns, batch monitoring
 - **[Working with Artifacts](../guides/artifacts.md)** — Upload, download, streams, deduplication
 - **[The Datafabric & Aspects](../guides/aspects.md)** — Full metadata API
+- **[Datasets](../guides/datasets.md)** — Load and resolve dataset aspects
+- **[Collections](../guides/collections.md)** — Manage groups of URNs
 - **[API Reference](../api/overview.md)** — Complete class documentation
 - **[Examples](../examples/overview.md)** — Ready-to-run scripts
 

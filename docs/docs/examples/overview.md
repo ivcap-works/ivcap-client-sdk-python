@@ -16,7 +16,8 @@ load_dotenv('.dbg-env')
 ivcap = IVCAP()
 ```
 
-Create a `.dbg-env` file in the `examples/` directory:
+Create a `.dbg-env` file in the directory from which you run the script
+(`examples/` in the command below):
 
 ```
 IVCAP_URL=https://api.your-ivcap-deployment.net
@@ -36,7 +37,7 @@ python list_services.py
 
 | Script | What it demonstrates |
 |---|---|
-| [`list_services.py`](services.md) | List and inspect all available services with their parameters |
+| [`list_services.py`](services.md) | Compare service IDs with service-aspect IDs and entity URNs across all pages |
 | [`find_service_by_name.py`](services.md) | Look up a specific service by name |
 
 ### Job Workflows

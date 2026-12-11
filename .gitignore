@@ -1,4 +1,5 @@
 .dbg-env*
+ivcap_local/
 .vscode/
 examples/data/.ivcap*
 

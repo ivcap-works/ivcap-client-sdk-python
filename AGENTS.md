@@ -6,6 +6,10 @@
 > Also available as [`AGENTS.md`](https://github.com/ivcap-works/ivcap-client-sdk-python/blob/main/AGENTS.md)
 > at the repository root.
 
+For task-oriented examples see the [human guides](https://ivcap-works.github.io/ivcap-client-sdk-python/guides/overview/).
+This guide covers the same public workflows, including datasets and collections;
+implementation notes are separate in `DESIGN.md`.
+
 This document teaches AI agents how to use the `ivcap_client` Python library to interact
 with an [IVCAP](https://github.com/reinventingscience/ivcap-core/) (Intelligent Visual
 Computing and Analytics Platform) deployment.
@@ -27,13 +31,14 @@ Computing and Analytics Platform) deployment.
 ## Table of Contents
 
 1. [Platform Concepts](#1-platform-concepts)
-2. [Installation & Setup](#2-installation--setup)
+2. [Installation & Setup](#2-installation-setup)
 3. [Creating an IVCAP Connection](#3-creating-an-ivcap-connection)
-4. [Discovering & Inspecting Services](#4-discovering--inspecting-services)
+4. [Discovering & Inspecting Services](#4-discovering-inspecting-services)
 5. [Running Jobs (Service Execution)](#5-running-jobs-service-execution)
 6. [Monitoring Jobs](#6-monitoring-jobs)
-7. [Artifacts — Upload & Download](#7-artifacts--upload--download)
-8. [Aspects — Metadata on Any Entity](#8-aspects--metadata-on-any-entity)
+7. [Artifacts — Upload & Download](#7-artifacts-upload-download)
+8. [Aspects — Metadata on Any Entity](#8-aspects-metadata-on-any-entity)
+   - [Datasets and Collections](#datasets-and-collections)
 9. [Secrets](#9-secrets)
 10. [Agents](#10-agents)
 11. [Search (Datalog)](#11-search-datalog)
@@ -45,25 +50,16 @@ Computing and Analytics Platform) deployment.
 
 ## 1. Platform Concepts
 
-Before using the API, it is essential to understand the five first-class concepts that
-IVCAP is built around. Everything the platform does — data storage, computation,
-provenance tracking — is expressed through this model.
+For most client tasks, start with the [connection](#3-creating-an-ivcap-connection)
+and [dataset/collection](#datasets-and-collections) examples below. The following
+platform background is optional; it explains the terms used in the API.
 
-```
-Provider  ──registers──▶  Service  ◀──requests──  User / Agent
-                               │
-                          executes
-                               │
-                               ▼
-                   ---------- Job ---------
-                  ╱                        ╲
-        consumes / produces        consumes / produces
-                │                               │
-                ▼                               ▼
-            Artifact                          Aspect
-      (blob in Storage +              (typed assertion in
-       described by Aspects           Datafabric, attached
-       in Datafabric)                  to any entity URN)
+```mermaid
+flowchart TD
+    User[User or agent] -->|requests| Service
+    Service -->|executes| Job
+    Job -->|reads and writes| Artifact
+    Job -->|reads and writes| Aspect
 ```
 
 ### 1.1 Services
@@ -232,36 +228,9 @@ responses, you are looking at the canonical identifier for a platform entity.
 
 ### 1.6 End-to-End Flow Summary
 
-```
-1. You call service.request_job(data)
-      │
-      ▼
-2. API Gateway authenticates your JWT and authorises the request
-      │
-      ▼
-3. Service Controller loads the service from Datafabric,
-   creates a job record (status: pending), selects a Dispatcher
-      │
-      ▼
-4. Dispatcher launches the execution environment (K8s Job / Deployment)
-   and updates job to "scheduled"
-      │
-      ▼
-5. Service Sidecar fetches the job; service container starts processing
-   → job status becomes "executing"
-      │
-      ▼
-6. Service reads input Artifacts/Aspects, runs analysis
-      │
-      ▼
-7. Service writes results back via the sidecar:
-   - New Artifacts uploaded to Storage
-   - Result Aspects written to Datafabric
-   → job status becomes "succeeded" or "failed" / "error"
-      │
-      ▼
-8. You call job.refresh() / job.result to retrieve the outcome
-```
+From the client: discover a service, call `request_job(data)`, check the job's
+status, then read `job.result` or fetch its output artifacts/aspects. The SDK
+uses the same API regardless of the service's execution model.
 
 ---
 
@@ -353,7 +322,7 @@ filesystem-backed *subclass* of `IVCAP` that stores artifacts and aspects under 
 local directory.  No network calls are made.
 
 This mode is primarily for **testing a service locally before deployment**: run your
-service code against real input files, inspect the outputs under `ivcap-artifacts/`,
+service code against real input files, inspect the outputs under `ivcap_local/`,
 and only deploy to the platform once everything looks correct.
 
 ```python
@@ -361,7 +330,7 @@ from ivcap_client import IVCAP, LocalIVCAP
 
 ivcap = IVCAP()  # → LocalIVCAP when no URL env var is set
 artifact = ivcap.upload_artifact(name="result.csv", file_path="/tmp/result.csv")
-print(artifact.id)  # urn:file:///abs/path/to/ivcap-artifacts/artifacts/result.csv
+print(artifact.id)  # urn:file:///abs/path/to/ivcap_local/artifacts/result.csv
 ```
 
 **Auto-detection decision (in order):**
@@ -371,7 +340,7 @@ print(artifact.id)  # urn:file:///abs/path/to/ivcap-artifacts/artifacts/result.c
 | `IVCAP_URL` or `IVCAP_BASE_URL` env var is set | Platform `IVCAP` instance |
 | `url` argument is provided | Platform `IVCAP` instance |
 | `token` argument provided without a URL | `ValueError` — signals misconfiguration |
-| None of the above | `LocalIVCAP` using `IVCAP_LOCAL_DIR` (default: `ivcap-artifacts`) |
+| None of the above | `LocalIVCAP` using `IVCAP_LOCAL_DIR` (default: `ivcap_local`) |
 
 **Force local mode explicitly** (useful in tests):
 
@@ -406,6 +375,7 @@ else:
 > |---|---|
 > | `upload_artifact`, `get_artifact` | ✓ |
 > | `add_aspect`, `update_aspect`, `get_aspect` | ✓ |
+> | `get_dataset(aspect_urn)` | ✓ (reads and validates a stored aspect only) |
 > | `list_aspects(entity, schema, limit)` | ✓ (filesystem scan) |
 > | `list_services`, `list_orders`, `list_artifacts` | ✗ (platform-only) |
 > | `search`, `create_collection`, `list_secrets` | ✗ (platform-only) |
@@ -436,7 +406,10 @@ for i, service in enumerate(ivcap.list_services(limit=50)):
         print(f"  {name}: {param}")
 ```
 
-`list_services()` returns a lazy iterator — pages are fetched automatically as you iterate.
+`list_services()` fetches the first page when called and follows `next` links
+as the iterator is consumed. A numeric `limit` caps the **total** items yielded;
+use `limit=None` for all pages (up to 50 items per request). Repeated IDs can
+occur if pages overlap; compare `service.id` when counting distinct services.
 
 > **Under the hood:** each `Service` object is backed by a `urn:ivcap:schema.service.2`
 > aspect in the Datafabric. Calling `service.parameters` or `service.request_model`
@@ -446,7 +419,7 @@ for i, service in enumerate(ivcap.list_services(limit=50)):
 
 | Argument | Type | Description |
 |---|---|---|
-| `limit` | `int` | Max items per page (default 10) |
+| `limit` | `int \| None` | Maximum total items (default 10); `None` for all pages |
 | `filter` | `str` | OData-style filter, e.g. `"name~='hello%'"` |
 | `order_by` | `str` | Field to sort by |
 | `order_desc` | `bool` | Sort descending (default False) |
@@ -541,7 +514,8 @@ print(f"Created job '{job.id}'")
 ### Synchronous wait for completion (blocking)
 
 Pass `timeout` in seconds; the service gateway will block until done or the timeout
-elapses. Use `timeout=None` to wait indefinitely:
+elapses. `timeout=None` sends the same zero timeout header as `timeout=0`;
+poll the returned job to wait for completion:
 
 ```python
 job = svc.request_job(req, timeout=120)   # block up to 120 s server-side
@@ -597,7 +571,6 @@ from ivcap_client import JobStatus
 
 while not job.finished:
     sleep(5)
-    job.refresh()                    # update status from server
 
 print(job.status())                  # JobStatus.SUCCEEDED / .FAILED / .ERROR
 ```
@@ -1007,6 +980,86 @@ if aspects:
 
 ---
 
+### Datasets and Collections
+
+A **dataset aspect** (`urn:ivcap:schema:dataset.1`) is an ordered list of
+entries. A resolved entry has exactly one of `artifact_urn` or `aspect_urn`.
+To read a stored dataset by **aspect URN**, not entity URN:
+
+```python
+from ivcap_client import DatasetAspect, DatasetCollection
+
+dataset: DatasetAspect = ivcap.get_dataset("urn:ivcap:aspect:<uuid>")
+entries = DatasetCollection(dataset, ivcap)
+print(entries.list_labels())
+print(entries.list_by_role("documentation"))
+# Explicitly download or locate an artifact-backed entry only when needed:
+# path = entries.materialize("readme")
+```
+
+`get_dataset` works with platform `IVCAP` and `LocalIVCAP`. It reads one aspect
+record, checks the record schema and validates its content; it does **not**
+download, upload, or materialize entries. Missing aspects raise
+`ResourceNotFound`; a wrong record schema or non-aspect URN raises `ValueError`;
+invalid content raises Pydantic `ValidationError`. Loading by entity URN is not
+supported. An in-memory resolved payload can instead be validated with
+`DatasetAspect.model_validate(payload)`.
+
+For a **source-only draft**, call `resolve_dataset(draft, ivcap)`; this can
+download sources and upload artifacts. The result is *not* automatically
+published as an aspect:
+
+```python
+from ivcap_client import resolve_dataset
+
+dataset = resolve_dataset(draft, ivcap)
+aspect = ivcap.add_aspect(
+    entity="urn:ivcap:artifact:<uuid>",
+    aspect=dataset.model_dump(by_alias=True),
+)
+```
+
+`DatasetLoader` plugins can prepare source URLs and supply downloaders.
+`DatasetCollection.get_entry`, `list_by_type`, `list_variants`, and
+`grouped_variants` inspect entries; `get_artifact`/`get_aspect` fetch referenced
+resources. `materialize` can use `DATASET_DIR` for mounted paths and `SCRATCH_DIR`
+for downloaded or extracted files; `DefaultDatasetEntryDownloader` can reuse
+downloads via `CACHE_DIR`. See the [dataset guide](https://ivcap-works.github.io/ivcap-client-sdk-python/guides/datasets/).
+
+A **Datafabric Collection** is different: it manages membership of entity URNs
+and requires a platform connection (not `LocalIVCAP`):
+
+```python
+collection = ivcap.create_collection("urn:ivcap:collection:<uuid>", name="Survey")
+collection.add_item("urn:ivcap:artifact:<uuid>")  # None if already present
+for member in collection.items(limit=None):
+    print(member.item)
+collection.remove_item("urn:ivcap:artifact:<uuid>")
+# collection.retract() retracts the group and membership, not its artifacts.
+```
+
+Use `ivcap.get_collection(urn)` / `ivcap.list_collections(limit=None)` to
+find groups. See the [collections guide](https://ivcap-works.github.io/ivcap-client-sdk-python/guides/collections/).
+`@with_schema` and `make_aspect_resolver` provide optional schema-tagged models
+and explicit aspect-reference resolution; see the [schema guide](https://ivcap-works.github.io/ivcap-client-sdk-python/guides/schema-models/).
+
+```python
+from pydantic import BaseModel
+from ivcap_client import with_schema, make_aspect_resolver
+
+@with_schema("urn:example:schema:measurement.1")
+class Measurement(BaseModel):
+    depth: int
+
+# A reference such as "urn:ivcap:aspect:<uuid>#/depth" resolves only with context:
+measurement = Measurement.model_validate(
+    {"depth": "urn:ivcap:aspect:<uuid>#/depth"},
+    context={"resolve_aspect": make_aspect_resolver(ivcap)},
+)
+```
+
+---
+
 ## 9. Secrets
 
 ```python
@@ -1063,7 +1116,7 @@ Import exceptions from `ivcap_client.exception`:
 
 ```python
 from ivcap_client.exception import (
-    IvcapError,          # base class for all IVCAP exceptions
+    IvcapError,          # base for API and artifact-size errors
     IvcapApiError,       # HTTP error from the API (has .status_code, .operation)
     NotAuthorizedException,  # HTTP 401/403
     ResourceNotFound,    # service or artifact not found
@@ -1097,11 +1150,12 @@ except IvcapApiError as e:
 ### Job failure detection
 
 ```python
+from time import sleep
 from ivcap_client import JobStatus
 
 job = svc.request_job(req)
 while not job.finished:
-    job.refresh()
+    sleep(5)
 
 if job.status() == JobStatus.SUCCEEDED:
     print("Done:", job.result)
@@ -1115,13 +1169,15 @@ elif job.status() == JobStatus.ERROR:
 
 ## 13. Async Usage
 
-All major operations have `_async` variants that are compatible with `asyncio`.
+Job submission and monitoring have async variants compatible with `asyncio`.
+Other client operations such as `get_dataset` and `list_services` are synchronous.
 
 ### Async job submission and waiting
 
 ```python
 import asyncio
 from ivcap_client.ivcap import IVCAP
+from ivcap_client import JobStatus
 
 async def run():
     ivcap = IVCAP()
@@ -1133,21 +1189,18 @@ async def run():
 
     # Submit and wait until the job finishes
     job = await svc.request_job_async(req)
-    result = await job.result_async()
-    print(result)
+    if await job.status_async(refresh=False) == JobStatus.SUCCEEDED:
+        print(await job.result_async())
 
 asyncio.run(run())
 ```
 
-### Async polling loop
+### Bound the async wait
 
 ```python
 async def run():
-    job = await svc.request_job_async(req, max_wait_time=None)
-    while not await job.finished_async():
-        await asyncio.sleep(5)
-    status = await job.status_async(refresh=False)
-    print(status)
+    job = await svc.request_job_async(req, max_wait_time=120)
+    print(await job.status_async(refresh=False))
 ```
 
 ### Parallel jobs (async)
@@ -1156,17 +1209,10 @@ async def run():
 async def run():
     svc = ivcap.get_service("urn:ivcap:service:<uuid>")
     Model = await svc.request_model_async()
-    req = Model(**payload)
-
-    jobs = [svc.request_job(req, timeout=0) for _ in range(5)]
-
-    running = set(jobs)
-    while running:
-        job = running.pop()
-        status = job.status(refresh=True)
-        if not job.finished:
-            running.add(job)
-        await asyncio.sleep(5)
+    requests = [Model(**payload) for _ in range(5)]
+    jobs = await asyncio.gather(*(svc.request_job_async(req) for req in requests))
+    for job in jobs:
+        print(job.id, await job.status_async(refresh=False))
 ```
 
 ---
@@ -1179,7 +1225,7 @@ async def run():
 | `IVCAP_BASE_URL` | Internal URL injected by the platform inside a job container — no JWT needed | `IVCAP()` |
 | `IVCAP_JWT` | JWT bearer token for authentication (external access only) | `IVCAP()` |
 | `IVCAP_ACCOUNT_ID` | Account URN for artifact/aspect ownership | Application code |
-| `IVCAP_LOCAL_DIR` | Root directory for local artifact storage in **local mode** (default: `ivcap-artifacts`) | `IVCAP()`, `IVCAP.local()`, `LocalIVCAP` |
+| `IVCAP_LOCAL_DIR` | Root directory for local artifact and aspect storage (default: `ivcap_local`) | `IVCAP()`, `IVCAP.local()`, `LocalIVCAP` |
 
 **Mode selection summary:**
 
@@ -1195,6 +1241,7 @@ async def run():
 
 ```python
 from dotenv import load_dotenv
+from time import sleep
 from ivcap_client.ivcap import IVCAP
 from ivcap_client import JobStatus
 
@@ -1211,7 +1258,7 @@ job = svc.request_job(Model(param="value"))
 
 # --- Poll ---
 while not job.finished:
-    job.refresh()
+    sleep(5)
 if job.status() == JobStatus.SUCCEEDED:
     print(job.result)
 

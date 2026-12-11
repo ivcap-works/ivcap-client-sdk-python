@@ -3,6 +3,8 @@
 The dataset models and loaders live in `ivcap-client` and do not depend on
 `ivcap-service` or `ivcap-genomics`. See the [dataset guide](../guides/datasets.md)
 for draft resolution, side effects, and caching behavior.
+For AI-assisted usage see the [Agent Guide](../agent.md), which documents the
+same dataset workflows.
 
 ## Models
 

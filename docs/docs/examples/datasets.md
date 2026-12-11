@@ -15,7 +15,7 @@ poetry run python examples/import_dataset.py examples/photo.json \
 !!! warning "This command downloads data and creates a local artifact"
     The example URL points to `picsum.photos`. It requires network access and
     writes an image artifact under `/tmp/photo-artifacts`. Without `--local-dir`,
-    it writes to `examples/ivcap-artifacts`. It does **not** publish an aspect
+    it writes to `examples/ivcap_local`. It does **not** publish an aspect
     to a remote IVCAP deployment.
 
 To run with a local file instead, copy the draft JSON and replace

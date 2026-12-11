@@ -1,6 +1,8 @@
 # Guides Overview
 
 These guides provide in-depth coverage of the IVCAP Client SDK's features and patterns.
+Using an AI assistant? Point it to the [Agent Guide](../agent.md), which covers
+the same workflows and embeds the repository's `AGENTS.md`.
 
 ## Getting Started
 
@@ -59,10 +61,19 @@ Read and write typed metadata on any platform entity:
 
 Describe related data files and resolve drafts with source-only entries:
 - Validate `DatasetAspect` and `DatasetEntry` models
+- Load a stored dataset by aspect URN with `ivcap.get_dataset()`
 - Use `resolve_dataset()` with source-specific `DatasetLoader` plugins
 - List and materialize entries with `DatasetCollection` and scratch caching
 
 **Read this if:** You work with multi-file datasets or import data from external sources.
+
+### [Collections](collections.md)
+
+Create named groups of entity URNs and add, list, or remove members using
+`ivcap.create_collection()` and `Collection.items()`.
+
+**Read this if:** You need a persistent group of artifacts or other entities,
+rather than an ordered dataset of entries.
 
 ### [Schema-Tagged Models](schema-models.md)
 
@@ -76,7 +87,7 @@ using the client SDK alone (without `ivcap-service`).
 ### [Async Usage](async-usage.md)
 
 Use the SDK with Python's `asyncio`:
-- `_async` variants of all major operations
+- Async job submission, waiting and status methods
 - Async job submission and polling
 - Running many jobs in parallel with `asyncio.gather()`
 

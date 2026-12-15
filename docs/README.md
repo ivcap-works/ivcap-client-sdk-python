@@ -152,7 +152,7 @@ in the [`../examples/`](../examples/) directory.
 ```bash
 # From the project root (ivcap-client-sdk-python/)
 export IVCAP_URL=https://develop.ivcap.net
-export IVCAP_JWT=$(ivcap context get access-token)
+export IVCAP_TOKEN=$(ivcap context get access-token)
 
 python examples/list_services.py
 ```
@@ -238,7 +238,7 @@ python -m py_compile examples/*.py
 
 # Run a specific example against a real deployment
 export IVCAP_URL=https://develop.ivcap.net
-export IVCAP_JWT=$(ivcap context get access-token)
+export IVCAP_TOKEN=$(ivcap context get access-token)
 python examples/list_services.py
 ```
 

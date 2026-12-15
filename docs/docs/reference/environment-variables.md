@@ -10,17 +10,22 @@ Complete reference of all environment variables used by the IVCAP Client SDK.
 - **Description**: Base URL for the IVCAP platform API
 - **Example**: `https://api.your-ivcap-deployment.net`
 
-### IVCAP_JWT
+### IVCAP_TOKEN
 - **Type**: String
-- **Required**: Yes (external use)
-- **Description**: JWT access token for authentication
+- **Required**: For external access unless `IVCAP_JWT` or an explicit `token` is provided
+- **Description**: Preferred environment variable for a JWT access token when connecting to a live deployment from a local machine or other external client.
 - **How to get**: `ivcap context get access-token`
 - **Note**: Tokens expire — refresh as needed
+
+### IVCAP_JWT
+- **Type**: String
+- **Required**: For external access unless `IVCAP_TOKEN` or an explicit `token` is provided
+- **Description**: Also accepted by the SDK; used internally by the platform. Token precedence in the current SDK is explicit `IVCAP(token=...)`, then `IVCAP_JWT`, then `IVCAP_TOKEN`. If you intend to use `IVCAP_TOKEN`, ensure `IVCAP_JWT` is unset.
 
 ### IVCAP_BASE_URL
 - **Type**: String
 - **Required**: Only inside platform containers
-- **Description**: Injected automatically by the IVCAP platform when running inside a service container. Overrides `IVCAP_URL`. No JWT needed when this is set.
+- **Description**: Injected automatically by the IVCAP platform when running inside a service container. Used when `IVCAP_URL` is unset; no token is needed in that case.
 - **Example**: `http://ivcap.local`
 
 ### IVCAP_ACCOUNT_ID
@@ -28,6 +33,12 @@ Complete reference of all environment variables used by the IVCAP Client SDK.
 - **Required**: No
 - **Description**: Your account URN. Some operations (e.g., listing secrets) require this.
 - **Example**: `urn:ivcap:account:a1b2c3d4-e5f6-...`
+
+### IVCAP_PROJECT_ID
+- **Type**: String (URN)
+- **Required**: No
+- **Description**: Default project URN for `IVCAP(project_id=...)`. When set, the SDK sends the URN as a plain string in the `Ivcap-Project` header on platform requests. An explicit `project_id` takes precedence.
+- **Example**: `urn:ivcap:project:27cd35e9-aa57-4e53-a48a-247165d28885`
 
 ## Local Mode Configuration
 
@@ -87,7 +98,7 @@ all SDK operations. Explicit arguments take precedence over environment values.
 
 ```
 IVCAP_URL=https://api.your-ivcap-deployment.net
-IVCAP_JWT=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...
+IVCAP_TOKEN=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...
 IVCAP_ACCOUNT_ID=urn:ivcap:account:<uuid>
 ```
 
@@ -105,7 +116,7 @@ ivcap = IVCAP()
 
 ```bash
 export IVCAP_URL=https://api.your-ivcap-deployment.net
-export IVCAP_JWT=$(ivcap context get access-token)
+export IVCAP_TOKEN=$(ivcap context get access-token)
 export IVCAP_ACCOUNT_ID=urn:ivcap:account:<uuid>
 
 python my_script.py
@@ -116,14 +127,18 @@ python my_script.py
 ```yaml
 env:
   IVCAP_URL: ${{ secrets.IVCAP_URL }}
-  IVCAP_JWT: ${{ secrets.IVCAP_JWT }}
+  IVCAP_TOKEN: ${{ secrets.IVCAP_TOKEN }}
 ```
 
 ## Variable Priority
 
-When `IVCAP_BASE_URL` is set (inside a platform container), it takes precedence over
-`IVCAP_URL`, and no JWT token is required. This allows the same code to work both
-locally (with `IVCAP_URL` + `IVCAP_JWT`) and inside IVCAP (with `IVCAP_BASE_URL`).
+When constructing `IVCAP()` without an explicit URL, the SDK checks `IVCAP_URL`
+before `IVCAP_BASE_URL`. With `IVCAP_BASE_URL` alone (inside a platform container),
+the SDK uses the sidecar and does not require a token. For external access, set
+`IVCAP_URL` and preferably `IVCAP_TOKEN`. An explicit `token` argument takes priority
+over the environment; otherwise `IVCAP_JWT` takes priority over `IVCAP_TOKEN` when
+both are set. Without a platform URL, `IVCAP()` uses filesystem-only local mode
+and requires no token.
 
 ## Security
 

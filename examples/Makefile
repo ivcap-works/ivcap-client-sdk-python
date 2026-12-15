@@ -3,7 +3,8 @@ ROOT_DIR := $(shell dirname $(realpath $(firstword $(MAKEFILE_LIST))))
 # ─── Credentials (fetched from the active ivcap context) ──────────────────────
 # Using recursive '=' so the shell commands run only when a target actually fires.
 IVCAP_URL    = $(shell ivcap context get url)
-IVCAP_JWT    = $(shell ivcap context get access-token --refresh-token)
+IVCAP_TOKEN    = $(shell ivcap context get access-token --refresh-token)
+IVCAP_PROJECT_ID   = $(shell ivcap context get project-id)
 IVCAP_ACCT   = $(shell ivcap context get account-id)
 
 # Common env + interpreter — always run from the examples directory so that
@@ -11,7 +12,8 @@ IVCAP_ACCT   = $(shell ivcap context get account-id)
 RUN = cd $(ROOT_DIR) && \
     env PYTHONPATH=$(ROOT_DIR)/.. \
         IVCAP_URL=$(IVCAP_URL) \
-        IVCAP_JWT=$(IVCAP_JWT) \
+        IVCAP_TOKEN=$(IVCAP_TOKEN) \
+				IVCAP_PROJECT_ID=$(IVCAP_PROJECT_ID) \
         IVCAP_ACCOUNT_ID=$(IVCAP_ACCT) \
     poetry run python
 

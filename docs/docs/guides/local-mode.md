@@ -30,9 +30,9 @@ everywhere.
 ```mermaid
 flowchart TD
     A["ivcap = IVCAP()"] --> B{IVCAP_URL or\nIVCAP_BASE_URL set?}
-    B -- Yes --> C{IVCAP_BASE_URL?}
-    C -- Yes --> D["Platform IVCAP\n(inside container — no token)"]
-    C -- No --> E{IVCAP_JWT\nor token arg set?}
+    B -- Yes --> C{IVCAP_URL?}
+    C -- No --> D["Platform IVCAP\n(inside container — no token)"]
+    C -- Yes --> E{IVCAP_TOKEN, IVCAP_JWT\nor token arg set?}
     E -- Yes --> F["Platform IVCAP\n(external — JWT auth)"]
     E -- No --> G["ValueError\n(URL without token)"]
     B -- No --> H{Explicit token\npassed?}
@@ -42,7 +42,7 @@ flowchart TD
 
 | Mode | Typical use case | ENV vars needed |
 |---|---|---|
-| **Platform (external)** | Apps, scripts, notebooks accessing a live deployment | `IVCAP_URL` + `IVCAP_JWT` |
+| **Platform (external)** | Apps, scripts, notebooks accessing a live deployment | `IVCAP_URL` + `IVCAP_TOKEN` (preferred) |
 | **Platform (in-container)** | Code running inside an IVCAP job container | `IVCAP_BASE_URL` (injected by platform) |
 | **Local** | Local development and service pre-deployment testing | None |
 
@@ -58,7 +58,7 @@ results, and annotating artifacts.
 from dotenv import load_dotenv
 from ivcap_client import IVCAP
 
-# Load IVCAP_URL and IVCAP_JWT from a .dbg-env or .env file
+# Load IVCAP_URL and IVCAP_TOKEN from a .dbg-env or .env file
 load_dotenv(".dbg-env")
 
 ivcap = IVCAP()  # → full platform IVCAP instance
@@ -82,7 +82,7 @@ if job.succeeded:
 
 ```
 IVCAP_URL=https://api.your-ivcap-deployment.net
-IVCAP_JWT=<token from: ivcap context get access-token>
+IVCAP_TOKEN=<token from: ivcap context get access-token>
 ```
 
 See the [Authentication guide](../getting-started/authentication.md) for details.
@@ -378,7 +378,7 @@ python my_script.py input.csv
 
 ```bash
 export IVCAP_URL=https://api.your-ivcap-deployment.net
-export IVCAP_JWT=<token from: ivcap context get access-token>
+export IVCAP_TOKEN=<token from: ivcap context get access-token>
 python my_script.py input.csv
 # Result artifact: urn:ivcap:artifact:<uuid>
 ```

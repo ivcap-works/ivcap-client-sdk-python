@@ -252,7 +252,7 @@ environment variables before running your script:
 
 ```
 IVCAP_URL=https://api.your-ivcap-deployment.net
-IVCAP_JWT=<your-jwt-token>
+IVCAP_TOKEN=<your-jwt-token>
 IVCAP_ACCOUNT_ID=urn:ivcap:account:<uuid>
 ```
 
@@ -268,7 +268,7 @@ selected automatically from environment variables.
 
 | Mode | When to use | ENV vars needed |
 |---|---|---|
-| **Platform (external)** | Apps, scripts, notebooks, and AI agents that access a live platform deployment over HTTPS — the primary use case for this library | `IVCAP_URL` + `IVCAP_JWT` |
+| **Platform (external)** | Apps, scripts, notebooks, and AI agents that access a live platform deployment over HTTPS — the primary use case for this library | `IVCAP_URL` + `IVCAP_TOKEN` (preferred) |
 | **Platform (in-container)** | Service code that runs *inside* an IVCAP job container — the sidecar handles auth transparently | `IVCAP_BASE_URL` (injected by platform) |
 | **Local** | Developing and testing a service locally before deployment to IVCAP — reads/writes the local filesystem, no network calls | *(none)* |
 
@@ -287,7 +287,7 @@ Connect to a running IVCAP deployment with a JWT token:
 from dotenv import load_dotenv
 from ivcap_client import IVCAP
 
-load_dotenv(".dbg-env")  # loads IVCAP_URL and IVCAP_JWT from a local file
+load_dotenv(".dbg-env")  # loads IVCAP_URL and IVCAP_TOKEN from a local file
 ivcap = IVCAP()          # → full platform IVCAP instance
 
 for svc in ivcap.list_services(limit=10):
@@ -389,7 +389,7 @@ else:
 from dotenv import load_dotenv
 from ivcap_client.ivcap import IVCAP
 
-load_dotenv('.dbg-env')  # loads IVCAP_URL and IVCAP_JWT from a local file
+load_dotenv('.dbg-env')  # loads IVCAP_URL and IVCAP_TOKEN from a local file
 ivcap = IVCAP()
 ```
 
@@ -1223,7 +1223,9 @@ async def run():
 |---|---|---|
 | `IVCAP_URL` | External URL of IVCAP deployment — triggers platform mode | `IVCAP()` |
 | `IVCAP_BASE_URL` | Internal URL injected by the platform inside a job container — no JWT needed | `IVCAP()` |
-| `IVCAP_JWT` | JWT bearer token for authentication (external access only) | `IVCAP()` |
+| `IVCAP_TOKEN` | Preferred JWT bearer token for external/local-machine access | `IVCAP()` |
+| `IVCAP_JWT` | Also accepted; takes precedence over `IVCAP_TOKEN` when both are set | `IVCAP()` |
+| `IVCAP_PROJECT_ID` | Project URN sent as the plain `Ivcap-Project` header on platform requests | `IVCAP()` |
 | `IVCAP_ACCOUNT_ID` | Account URN for artifact/aspect ownership | Application code |
 | `IVCAP_LOCAL_DIR` | Root directory for local artifact and aspect storage (default: `ivcap_local`) | `IVCAP()`, `IVCAP.local()`, `LocalIVCAP` |
 
@@ -1231,7 +1233,7 @@ async def run():
 
 | Environment | `IVCAP()` returns |
 |---|---|
-| `IVCAP_URL` set + `IVCAP_JWT` set | Platform `IVCAP` (external) |
+| `IVCAP_URL` set + `IVCAP_TOKEN` set | Platform `IVCAP` (external) |
 | `IVCAP_BASE_URL` set (inside container) | Platform `IVCAP` (no token needed) |
 | Neither URL set, no explicit token | `LocalIVCAP` (filesystem, no network) |
 

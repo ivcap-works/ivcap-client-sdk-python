@@ -31,7 +31,7 @@ Use it to:
 ```python
 from ivcap_client.ivcap import IVCAP
 
-# Reads IVCAP_URL and IVCAP_JWT from environment variables
+# Reads IVCAP_URL and IVCAP_TOKEN from environment variables
 ivcap = IVCAP()
 
 # List available services

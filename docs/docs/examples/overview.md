@@ -21,7 +21,7 @@ Create a `.dbg-env` file in the directory from which you run the script
 
 ```
 IVCAP_URL=https://api.your-ivcap-deployment.net
-IVCAP_JWT=<your-jwt-token>
+IVCAP_TOKEN=<your-jwt-token>
 ```
 
 Then run a deployment-backed example from the `examples/` directory:

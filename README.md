@@ -58,7 +58,7 @@ pip install ivcap-client
 ```python
 from ivcap_client.ivcap import IVCAP
 
-# Reads IVCAP_URL and IVCAP_JWT from environment variables
+# Reads IVCAP_URL and IVCAP_TOKEN from environment variables
 ivcap = IVCAP()
 
 # List available services
@@ -92,7 +92,7 @@ Set your credentials as environment variables or in a `.env` file:
 
 ```
 IVCAP_URL=https://api.your-ivcap-deployment.net
-IVCAP_JWT=<your-jwt-token>
+IVCAP_TOKEN=<your-jwt-token>
 IVCAP_ACCOUNT_ID=urn:ivcap:account:<uuid>   # optional
 ```
 
@@ -217,7 +217,7 @@ environment variables with the same `ivcap = IVCAP()` call:
 
 | Mode | When to use | ENV vars |
 |---|---|---|
-| **Platform (external)** | Scripts, notebooks, and agents that access a live deployment | `IVCAP_URL` + `IVCAP_JWT` |
+| **Platform (external)** | Scripts, notebooks, and agents that access a live deployment | `IVCAP_URL` + `IVCAP_TOKEN` (preferred) |
 | **Platform (in-container)** | Service code running inside an IVCAP job container | `IVCAP_BASE_URL` (injected by platform) |
 | **Local** | Developing and testing a service before deployment — no platform needed | *(none)* |
 

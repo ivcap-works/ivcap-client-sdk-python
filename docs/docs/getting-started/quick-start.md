@@ -14,7 +14,7 @@ pip install ivcap-client
 
 ```bash
 export IVCAP_URL=https://api.your-ivcap-deployment.net
-export IVCAP_JWT=$(ivcap context get access-token)
+export IVCAP_TOKEN=$(ivcap context get access-token)
 ```
 
 Or use a `.env` file — see [Authentication](authentication.md) for details.
@@ -24,7 +24,7 @@ Or use a `.env` file — see [Authentication](authentication.md) for details.
 ```python
 from ivcap_client.ivcap import IVCAP
 
-# Connect (reads IVCAP_URL and IVCAP_JWT from environment)
+# Connect (reads IVCAP_URL and IVCAP_TOKEN from environment)
 ivcap = IVCAP()
 
 # List available services
@@ -151,5 +151,5 @@ except ResourceNotFound:
 
 ```bash
 # Refresh your token
-export IVCAP_JWT=$(ivcap context get access-token)
+export IVCAP_TOKEN=$(ivcap context get access-token)
 ```

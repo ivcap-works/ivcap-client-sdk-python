@@ -94,6 +94,7 @@ class IVCAP:
         url: str | None = None,
         token: str | None = None,
         account_id: str | None = None,
+        project_id: str | None = None,
     ):
         """Auto-detect platform vs local mode and return the right instance type.
 
@@ -136,6 +137,7 @@ class IVCAP:
         url: str | None = None,
         token: str | None = None,
         account_id: str | None = None,
+        project_id: str | None = None,
     ):
         """Initialise a platform-connected IVCAP client.
 
@@ -150,18 +152,22 @@ class IVCAP:
                 is used automatically (no token required in that case).
             token (Optional[str]): JWT bearer token for authentication.
                 Required for external (non-container) access.
-                Defaults to the ``IVCAP_JWT`` environment variable.
+                Defaults to ``IVCAP_JWT``, falling back to ``IVCAP_TOKEN``.
             account_id (Optional[str]): Account URN
                 (``urn:ivcap:account:<uuid>``).  Optional — some operations
                 (e.g. listing secrets) require it.
                 Defaults to the ``IVCAP_ACCOUNT_ID`` environment variable.
+            project_id (Optional[str]): Project URN
+                (``urn:ivcap:project:<uuid>``) sent in the ``Ivcap-Project``
+                header on every platform request. Defaults to the
+                ``IVCAP_PROJECT_ID`` environment variable.
 
         Raises:
             ValueError: If no URL can be determined (neither ``url`` argument
                 nor ``IVCAP_URL`` / ``IVCAP_BASE_URL`` env vars are set).
             ValueError: If a URL is set for external access but no JWT token
-                can be found (neither ``token`` argument nor ``IVCAP_JWT``
-                env var).
+                can be found (neither ``token`` argument nor ``IVCAP_JWT`` /
+                ``IVCAP_TOKEN`` env vars).
         """
         inside_platform = False
         if not url:
@@ -177,18 +183,24 @@ class IVCAP:
             )
 
         if not token:
-            token = os.environ.get("IVCAP_JWT")
+            token = os.environ.get("IVCAP_JWT") or os.environ.get("IVCAP_TOKEN")
         self._url = url
         self._token = token
         self._account_id = account_id
+        self._project_id = (
+            project_id if project_id is not None else os.environ.get("IVCAP_PROJECT_ID")
+        )
+        headers = {"Ivcap-Project": self._project_id} if self._project_id else {}
         if inside_platform:
-            self._client = Client(base_url=url)
+            self._client = Client(base_url=url, headers=headers)
         else:
             if not token:
                 raise ValueError(
-                    "missing 'token' argument or environment variable 'IVCAP_JWT' not set."
+                    "missing 'token' argument or environment variables 'IVCAP_JWT' or 'IVCAP_TOKEN' not set."
                 )
-            self._client = AuthenticatedClient(base_url=url, token=token)
+            self._client = AuthenticatedClient(
+                base_url=url, token=token, headers=headers
+            )
 
     #### SERVICES
 

@@ -14,7 +14,7 @@ the collection API.
 from ivcap_client import IVCAP
 import uuid
 
-ivcap = IVCAP()  # configure IVCAP_URL and IVCAP_JWT first
+ivcap = IVCAP()  # configure IVCAP_URL and IVCAP_TOKEN first
 urn = f"urn:ivcap:collection:{uuid.uuid4()}"  # save this URN for later use
 collection = ivcap.create_collection(
     urn, name="Ocean survey", description="Samples from the voyage"

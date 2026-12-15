@@ -390,7 +390,7 @@ Decision logic (in order):
 
 ### Platform mode
 
-Connect to a running IVCAP deployment.  Requires `IVCAP_URL` + `IVCAP_JWT` (external
+Connect to a running IVCAP deployment. Requires `IVCAP_URL` + `IVCAP_TOKEN` (preferred for external
 access), or `IVCAP_BASE_URL` (injected automatically when running inside a platform
 container).
 

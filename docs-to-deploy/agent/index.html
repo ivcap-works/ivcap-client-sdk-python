@@ -196,7 +196,7 @@
     ivcap-client-sdk-python
     <ul class="md-source__facts">
       <li class="md-source__fact md-source__fact--version">
-        v0.47.31
+        v0.47.32
       </li>
     </ul>
   </div>
@@ -422,7 +422,7 @@
     ivcap-client-sdk-python
     <ul class="md-source__facts">
       <li class="md-source__fact md-source__fact--version">
-        v0.47.31
+        v0.47.32
       </li>
     </ul>
   </div>
@@ -2258,7 +2258,7 @@ to get a token is via the <a href="https://github.com/reinventingscience/ivcap-c
 <p>Store credentials in a <code>.env</code> file (loaded via <code>python-dotenv</code>) or set them as
 environment variables before running your script:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>IVCAP_URL=https://api.your-ivcap-deployment.net
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>IVCAP_JWT=&lt;your-jwt-token&gt;
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>IVCAP_TOKEN=&lt;your-jwt-token&gt;
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>IVCAP_ACCOUNT_ID=urn:ivcap:account:&lt;uuid&gt;
 </code></pre></div>
 <hr />
@@ -2279,7 +2279,7 @@ selected automatically from environment variables.</p>
 <tr>
 <td><strong>Platform (external)</strong></td>
 <td>Apps, scripts, notebooks, and AI agents that access a live platform deployment over HTTPS — the primary use case for this library</td>
-<td><code>IVCAP_URL</code> + <code>IVCAP_JWT</code></td>
+<td><code>IVCAP_URL</code> + <code>IVCAP_TOKEN</code> (preferred)</td>
 </tr>
 <tr>
 <td><strong>Platform (in-container)</strong></td>
@@ -2306,7 +2306,7 @@ selected automatically from environment variables.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">dotenv</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_dotenv</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ivcap_client</span><span class="w"> </span><span class="kn">import</span> <span class="n">IVCAP</span>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">load_dotenv</span><span class="p">(</span><span class="s2">".dbg-env"</span><span class="p">)</span>  <span class="c1"># loads IVCAP_URL and IVCAP_JWT from a local file</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">load_dotenv</span><span class="p">(</span><span class="s2">".dbg-env"</span><span class="p">)</span>  <span class="c1"># loads IVCAP_URL and IVCAP_TOKEN from a local file</span>
 <a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="n">ivcap</span> <span class="o">=</span> <span class="n">IVCAP</span><span class="p">()</span>          <span class="c1"># → full platform IVCAP instance</span>
 <a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
 <a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="k">for</span> <span class="n">svc</span> <span class="ow">in</span> <span class="n">ivcap</span><span class="o">.</span><span class="n">list_services</span><span class="p">(</span><span class="n">limit</span><span class="o">=</span><span class="mi">10</span><span class="p">):</span>
@@ -2427,7 +2427,7 @@ for detailed examples and configuration.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">dotenv</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_dotenv</span>
 <a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ivcap_client.ivcap</span><span class="w"> </span><span class="kn">import</span> <span class="n">IVCAP</span>
 <a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="n">load_dotenv</span><span class="p">(</span><span class="s1">'.dbg-env'</span><span class="p">)</span>  <span class="c1"># loads IVCAP_URL and IVCAP_JWT from a local file</span>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="n">load_dotenv</span><span class="p">(</span><span class="s1">'.dbg-env'</span><span class="p">)</span>  <span class="c1"># loads IVCAP_URL and IVCAP_TOKEN from a local file</span>
 <a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="n">ivcap</span> <span class="o">=</span> <span class="n">IVCAP</span><span class="p">()</span>
 </code></pre></div>
 <hr />
@@ -3310,8 +3310,18 @@ Other client operations such as <code>get_dataset</code> and <code>list_services
 <td><code>IVCAP()</code></td>
 </tr>
 <tr>
+<td><code>IVCAP_TOKEN</code></td>
+<td>Preferred JWT bearer token for external/local-machine access</td>
+<td><code>IVCAP()</code></td>
+</tr>
+<tr>
 <td><code>IVCAP_JWT</code></td>
-<td>JWT bearer token for authentication (external access only)</td>
+<td>Also accepted; takes precedence over <code>IVCAP_TOKEN</code> when both are set</td>
+<td><code>IVCAP()</code></td>
+</tr>
+<tr>
+<td><code>IVCAP_PROJECT_ID</code></td>
+<td>Project URN sent as the plain <code>Ivcap-Project</code> header on platform requests</td>
 <td><code>IVCAP()</code></td>
 </tr>
 <tr>
@@ -3336,7 +3346,7 @@ Other client operations such as <code>get_dataset</code> and <code>list_services
 </thead>
 <tbody>
 <tr>
-<td><code>IVCAP_URL</code> set + <code>IVCAP_JWT</code> set</td>
+<td><code>IVCAP_URL</code> set + <code>IVCAP_TOKEN</code> set</td>
 <td>Platform <code>IVCAP</code> (external)</td>
 </tr>
 <tr>

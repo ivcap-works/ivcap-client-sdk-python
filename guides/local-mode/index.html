@@ -196,7 +196,7 @@
     ivcap-client-sdk-python
     <ul class="md-source__facts">
       <li class="md-source__fact md-source__fact--version">
-        v0.47.31
+        v0.47.32
       </li>
     </ul>
   </div>
@@ -422,7 +422,7 @@
     ivcap-client-sdk-python
     <ul class="md-source__facts">
       <li class="md-source__fact md-source__fact--version">
-        v0.47.31
+        v0.47.32
       </li>
     </ul>
   </div>
@@ -2326,9 +2326,9 @@ it to the platform.</p>
 everywhere.</p>
 <pre class="mermaid"><code>flowchart TD
     A["ivcap = IVCAP()"] --&gt; B{IVCAP_URL or\nIVCAP_BASE_URL set?}
-    B -- Yes --&gt; C{IVCAP_BASE_URL?}
-    C -- Yes --&gt; D["Platform IVCAP\n(inside container — no token)"]
-    C -- No --&gt; E{IVCAP_JWT\nor token arg set?}
+    B -- Yes --&gt; C{IVCAP_URL?}
+    C -- No --&gt; D["Platform IVCAP\n(inside container — no token)"]
+    C -- Yes --&gt; E{IVCAP_TOKEN, IVCAP_JWT\nor token arg set?}
     E -- Yes --&gt; F["Platform IVCAP\n(external — JWT auth)"]
     E -- No --&gt; G["ValueError\n(URL without token)"]
     B -- No --&gt; H{Explicit token\npassed?}
@@ -2346,7 +2346,7 @@ everywhere.</p>
 <tr>
 <td><strong>Platform (external)</strong></td>
 <td>Apps, scripts, notebooks accessing a live deployment</td>
-<td><code>IVCAP_URL</code> + <code>IVCAP_JWT</code></td>
+<td><code>IVCAP_URL</code> + <code>IVCAP_TOKEN</code> (preferred)</td>
 </tr>
 <tr>
 <td><strong>Platform (in-container)</strong></td>
@@ -2368,7 +2368,7 @@ results, and annotating artifacts.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">dotenv</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_dotenv</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ivcap_client</span><span class="w"> </span><span class="kn">import</span> <span class="n">IVCAP</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Load IVCAP_URL and IVCAP_JWT from a .dbg-env or .env file</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Load IVCAP_URL and IVCAP_TOKEN from a .dbg-env or .env file</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">load_dotenv</span><span class="p">(</span><span class="s2">".dbg-env"</span><span class="p">)</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">ivcap</span> <span class="o">=</span> <span class="n">IVCAP</span><span class="p">()</span>  <span class="c1"># → full platform IVCAP instance</span>
@@ -2389,7 +2389,7 @@ results, and annotating artifacts.</p>
 </code></pre></div>
 <p><strong>Credentials:</strong> Set these in your environment or a <code>.env</code> file:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>IVCAP_URL=https://api.your-ivcap-deployment.net
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>IVCAP_JWT=&lt;token from: ivcap context get access-token&gt;
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>IVCAP_TOKEN=&lt;token from: ivcap context get access-token&gt;
 </code></pre></div>
 <p>See the <a href="../../getting-started/authentication/">Authentication guide</a> for details.</p>
 <hr />
@@ -2677,7 +2677,7 @@ calling it:</p>
 <p><strong>To run against a live platform (e.g. a standalone orchestration script, not an
 <code>ivcap-service-sdk</code> worker):</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">IVCAP_URL</span><span class="o">=</span>https://api.your-ivcap-deployment.net
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">IVCAP_JWT</span><span class="o">=</span>&lt;token<span class="w"> </span>from:<span class="w"> </span>ivcap<span class="w"> </span>context<span class="w"> </span>get<span class="w"> </span>access-token&gt;
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">IVCAP_TOKEN</span><span class="o">=</span>&lt;token<span class="w"> </span>from:<span class="w"> </span>ivcap<span class="w"> </span>context<span class="w"> </span>get<span class="w"> </span>access-token&gt;
 <a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>python<span class="w"> </span>my_script.py<span class="w"> </span>input.csv
 <a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># Result artifact: urn:ivcap:artifact:&lt;uuid&gt;</span>
 </code></pre></div>

@@ -196,7 +196,7 @@
     ivcap-client-sdk-python
     <ul class="md-source__facts">
       <li class="md-source__fact md-source__fact--version">
-        v0.47.31
+        v0.47.32
       </li>
     </ul>
   </div>
@@ -422,7 +422,7 @@
     ivcap-client-sdk-python
     <ul class="md-source__facts">
       <li class="md-source__fact md-source__fact--version">
-        v0.47.31
+        v0.47.32
       </li>
     </ul>
   </div>
@@ -3310,19 +3310,7 @@ wrong schema.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>ivcap_client/ivcap.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-411">411</a></span>
-<span class="normal"><a href="#ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-412">412</a></span>
-<span class="normal"><a href="#ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-413">413</a></span>
-<span class="normal"><a href="#ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-414">414</a></span>
-<span class="normal"><a href="#ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-415">415</a></span>
-<span class="normal"><a href="#ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-416">416</a></span>
-<span class="normal"><a href="#ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-417">417</a></span>
-<span class="normal"><a href="#ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-418">418</a></span>
-<span class="normal"><a href="#ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-419">419</a></span>
-<span class="normal"><a href="#ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-420">420</a></span>
-<span class="normal"><a href="#ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-421">421</a></span>
-<span class="normal"><a href="#ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-422">422</a></span>
-<span class="normal"><a href="#ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-423">423</a></span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-423">423</a></span>
 <span class="normal"><a href="#ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-424">424</a></span>
 <span class="normal"><a href="#ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-425">425</a></span>
 <span class="normal"><a href="#ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-426">426</a></span>
@@ -3335,32 +3323,44 @@ wrong schema.</p>
 <span class="normal"><a href="#ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-433">433</a></span>
 <span class="normal"><a href="#ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-434">434</a></span>
 <span class="normal"><a href="#ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-435">435</a></span>
-<span class="normal"><a href="#ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-436">436</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-411" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-411"></a><span class="k">def</span><span class="w"> </span><span class="nf">get_dataset</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">aspect_urn</span><span class="p">:</span> <span class="n">URN</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DatasetAspect</span><span class="p">:</span>
-<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-412" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-412"></a><span class="w">    </span><span class="sd">"""Load and validate a dataset aspect by its aspect URN (not an entity URN).</span>
-<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-413" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-413"></a>
-<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-414" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-414"></a><span class="sd">    Only the aspect record is read; referenced dataset entries are not fetched</span>
-<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-415" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-415"></a><span class="sd">    or materialized. Works in both platform and local modes.</span>
-<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-416" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-416"></a>
-<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-417" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-417"></a><span class="sd">    Raises:</span>
-<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-418" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-418"></a><span class="sd">        ValueError: If the URN is not an aspect URN or the record has the</span>
-<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-419" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-419"></a><span class="sd">            wrong schema.</span>
-<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-420" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-420"></a><span class="sd">        ResourceNotFound: If the aspect does not exist.</span>
-<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-421" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-421"></a><span class="sd">        pydantic.ValidationError: If the aspect content is not a valid dataset.</span>
-<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-422" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-422"></a><span class="sd">    """</span>
-<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-423" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-423"></a>    <span class="k">if</span> <span class="ow">not</span> <span class="n">aspect_urn</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"urn:ivcap:aspect:"</span><span class="p">):</span>
-<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-424" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-424"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Expected a dataset aspect URN, got </span><span class="si">{</span><span class="n">aspect_urn</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
-<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-425" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-425"></a>    <span class="k">try</span><span class="p">:</span>
-<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-426" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-426"></a>        <span class="n">aspect</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_aspect</span><span class="p">(</span><span class="n">aspect_urn</span><span class="p">)</span>
-<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-427" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-427"></a>    <span class="k">except</span> <span class="n">IvcapApiError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
-<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-428" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-428"></a>        <span class="k">if</span> <span class="n">exc</span><span class="o">.</span><span class="n">status_code</span> <span class="o">==</span> <span class="mi">404</span><span class="p">:</span>
-<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-429" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-429"></a>            <span class="k">raise</span> <span class="n">ResourceNotFound</span><span class="p">(</span><span class="n">aspect_urn</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
-<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-430" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-430"></a>        <span class="k">raise</span>
-<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-431" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-431"></a>    <span class="k">if</span> <span class="n">aspect</span><span class="o">.</span><span class="n">schema</span> <span class="o">!=</span> <span class="s2">"urn:ivcap:schema:dataset.1"</span><span class="p">:</span>
-<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-432" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-432"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-433" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-433"></a>            <span class="sa">f</span><span class="s2">"Aspect </span><span class="si">{</span><span class="n">aspect_urn</span><span class="si">!r}</span><span class="s2"> has schema </span><span class="si">{</span><span class="n">aspect</span><span class="o">.</span><span class="n">schema</span><span class="si">!r}</span><span class="s2">; "</span>
-<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-434" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-434"></a>            <span class="s2">"expected 'urn:ivcap:schema:dataset.1'"</span>
-<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-435" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-435"></a>        <span class="p">)</span>
-<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-436" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-436"></a>    <span class="k">return</span> <span class="n">DatasetAspect</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="n">aspect</span><span class="o">.</span><span class="n">content</span><span class="p">)</span>
+<span class="normal"><a href="#ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-436">436</a></span>
+<span class="normal"><a href="#ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-437">437</a></span>
+<span class="normal"><a href="#ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-438">438</a></span>
+<span class="normal"><a href="#ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-439">439</a></span>
+<span class="normal"><a href="#ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-440">440</a></span>
+<span class="normal"><a href="#ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-441">441</a></span>
+<span class="normal"><a href="#ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-442">442</a></span>
+<span class="normal"><a href="#ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-443">443</a></span>
+<span class="normal"><a href="#ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-444">444</a></span>
+<span class="normal"><a href="#ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-445">445</a></span>
+<span class="normal"><a href="#ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-446">446</a></span>
+<span class="normal"><a href="#ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-447">447</a></span>
+<span class="normal"><a href="#ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-448">448</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-423" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-423"></a><span class="k">def</span><span class="w"> </span><span class="nf">get_dataset</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">aspect_urn</span><span class="p">:</span> <span class="n">URN</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DatasetAspect</span><span class="p">:</span>
+<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-424" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-424"></a><span class="w">    </span><span class="sd">"""Load and validate a dataset aspect by its aspect URN (not an entity URN).</span>
+<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-425" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-425"></a>
+<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-426" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-426"></a><span class="sd">    Only the aspect record is read; referenced dataset entries are not fetched</span>
+<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-427" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-427"></a><span class="sd">    or materialized. Works in both platform and local modes.</span>
+<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-428" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-428"></a>
+<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-429" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-429"></a><span class="sd">    Raises:</span>
+<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-430" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-430"></a><span class="sd">        ValueError: If the URN is not an aspect URN or the record has the</span>
+<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-431" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-431"></a><span class="sd">            wrong schema.</span>
+<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-432" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-432"></a><span class="sd">        ResourceNotFound: If the aspect does not exist.</span>
+<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-433" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-433"></a><span class="sd">        pydantic.ValidationError: If the aspect content is not a valid dataset.</span>
+<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-434" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-434"></a><span class="sd">    """</span>
+<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-435" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-435"></a>    <span class="k">if</span> <span class="ow">not</span> <span class="n">aspect_urn</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"urn:ivcap:aspect:"</span><span class="p">):</span>
+<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-436" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-436"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Expected a dataset aspect URN, got </span><span class="si">{</span><span class="n">aspect_urn</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-437" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-437"></a>    <span class="k">try</span><span class="p">:</span>
+<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-438" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-438"></a>        <span class="n">aspect</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_aspect</span><span class="p">(</span><span class="n">aspect_urn</span><span class="p">)</span>
+<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-439" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-439"></a>    <span class="k">except</span> <span class="n">IvcapApiError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-440" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-440"></a>        <span class="k">if</span> <span class="n">exc</span><span class="o">.</span><span class="n">status_code</span> <span class="o">==</span> <span class="mi">404</span><span class="p">:</span>
+<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-441" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-441"></a>            <span class="k">raise</span> <span class="n">ResourceNotFound</span><span class="p">(</span><span class="n">aspect_urn</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
+<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-442" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-442"></a>        <span class="k">raise</span>
+<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-443" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-443"></a>    <span class="k">if</span> <span class="n">aspect</span><span class="o">.</span><span class="n">schema</span> <span class="o">!=</span> <span class="s2">"urn:ivcap:schema:dataset.1"</span><span class="p">:</span>
+<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-444" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-444"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-445" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-445"></a>            <span class="sa">f</span><span class="s2">"Aspect </span><span class="si">{</span><span class="n">aspect_urn</span><span class="si">!r}</span><span class="s2"> has schema </span><span class="si">{</span><span class="n">aspect</span><span class="o">.</span><span class="n">schema</span><span class="si">!r}</span><span class="s2">; "</span>
+<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-446" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-446"></a>            <span class="s2">"expected 'urn:ivcap:schema:dataset.1'"</span>
+<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-447" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-447"></a>        <span class="p">)</span>
+<a id="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-448" name="ivcap_client.ivcap.IVCAP.get_dataset--source--__codelineno-0-448"></a>    <span class="k">return</span> <span class="n">DatasetAspect</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="n">aspect</span><span class="o">.</span><span class="n">content</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
